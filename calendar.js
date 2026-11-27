@@ -164,6 +164,7 @@
       previewDate = "";
       previewedDays.clear();
       clearPreviewPhotos();
+      $("calendar").replaceChildren();
       $("preview-date").value = "";
       $("login").hidden = false;
       $("app").hidden = true;
@@ -200,7 +201,6 @@
     render();
   }
   function render() {
-    $("calendar").replaceChildren();
     $("app-notice").textContent = "";
     const waiting = role === "organiser" ? days.filter((entry) => {
       const available = previewDate
@@ -227,7 +227,11 @@
         opened = !!entry && (role === "organiser"
           ? previewedDays.has(day) && (!previewDate || available)
           : opens.some((x) => x.day === day));
+      const signature = JSON.stringify([role, available, opened, entry]);
+      const existing = $("calendar").children[day - 1];
+      if (existing?.dataset.signature === signature) continue;
       const b = node("button", "door");
+      b.dataset.signature = signature;
       b.type = "button";
       b.classList.add(
         ["gift-green", "gift-stripe", "gift-navy", "gift-blue", "gift-red"][
@@ -295,29 +299,9 @@
         } else if (entry?.type === "video") {
           b.classList.add("video-tile");
           b.setAttribute("aria-label", `December ${day}: opened, ${entry.title || "video"}`);
-          const thumbnail = node("video", "video-thumbnail");
-          thumbnail.muted = true;
-          thumbnail.playsInline = true;
-          thumbnail.preload = "metadata";
-          thumbnail.tabIndex = -1;
-          thumbnail.setAttribute("aria-hidden", "true");
-          thumbnail.addEventListener("loadedmetadata", () => {
-            if (Number.isFinite(thumbnail.duration) && thumbnail.duration > 0) {
-              try { thumbnail.currentTime = Math.min(1, thumbnail.duration / 2); } catch {}
-            }
-          });
-          const showFrame = () => b.classList.add("has-video-frame");
-          thumbnail.addEventListener("loadeddata", showFrame);
-          thumbnail.addEventListener("seeked", showFrame);
-          thumbnail.addEventListener("error", () => b.classList.remove("has-video-frame"));
           const caption = node("span", "video-caption");
           caption.append(node("span", "video-play-icon", "▶"), node("span", "video-title", entry.title || "A little video"));
-          b.append(thumbnail, caption);
-          if (entry.media_path) {
-            signed(entry.media_path)
-              .then((url) => { if (b.isConnected) thumbnail.src = url; })
-              .catch(() => {});
-          }
+          b.append(caption);
         } else {
           const label = node("span", "door-label");
           label.append(
@@ -336,7 +320,8 @@
         }
       }
       b.addEventListener("click", () => openDay(day, entry, available));
-      $("calendar").append(b);
+      if (existing) existing.replaceWith(b);
+      else $("calendar").append(b);
     }
   }
   async function signed(path) {

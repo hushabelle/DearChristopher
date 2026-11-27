@@ -909,9 +909,11 @@ dialog[open]::backdrop {
   .door.tall .song-cover, .door.large .song-cover { width: 58px; height: 58px; }
 }
 
-/* Still frames on opened video doors, with a readable fallback. */
+/* A lightweight illustrated video preview that does not download the video. */
 .door.opened.video-tile {
-  background-color: #573840;
+  background: radial-gradient(circle at 24% 25%, #f6ddb168 0 2px, transparent 3px),
+    radial-gradient(circle at 75% 32%, #f6ddb155 0 3px, transparent 4px),
+    linear-gradient(145deg, #775569, #352a43);
   color: #fff8e8;
 }
 .door.opened.video-tile::before { border-color: #fff8e8aa; z-index: 2; }
@@ -920,16 +922,6 @@ dialog[open]::backdrop {
   color: #fff8e8;
   text-shadow: 0 1px 4px #1e1115;
 }
-.video-thumbnail {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  pointer-events: none;
-}
-.video-tile.has-video-frame .video-thumbnail { opacity: 1; }
 .video-caption {
   position: absolute;
   inset: 0;
