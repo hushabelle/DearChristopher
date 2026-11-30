@@ -378,7 +378,7 @@ dialog::backdrop {
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
-.memory-carousel-image { display: block; width: 100%; height: 100%; object-fit: contain; }
+.memory-carousel-image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .memory-carousel-dots {
   display: flex;
   justify-content: center;
@@ -446,8 +446,8 @@ dialog::backdrop {
     max-height: calc(92dvh - 40px);
   }
   .memory-carousel-frame {
-    height: clamp(110px, 36vh, 320px);
-    height: clamp(110px, 36dvh, 320px);
+    height: min(36vh, 65vw);
+    height: min(36dvh, 65vw);
   }
   .memory-carousel-dots {
     margin: 2px 0 4px;
