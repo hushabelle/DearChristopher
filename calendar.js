@@ -369,6 +369,56 @@
     });
     return photo;
   }
+  async function dayOneCarousel(entry) {
+    const carousel = node("section", "memory-carousel");
+    carousel.setAttribute("aria-label", "Day 1 photos");
+    const photo = node("img", "modal-media memory-carousel-image");
+    const status = node("p", "memory-carousel-status", "Loading photos…");
+    status.setAttribute("aria-live", "polite");
+    const controls = node("div", "memory-carousel-controls");
+    const previous = node("button", "memory-carousel-button", "← Previous");
+    const next = node("button", "memory-carousel-button", "Next →");
+    previous.type = next.type = "button";
+    controls.append(previous, status, next);
+    carousel.append(photo, controls);
+
+    const result = await client.storage.from("calendar-media").list("surprises/1", {
+      limit: 100,
+      sortBy: { column: "name", order: "asc" },
+    });
+    const additional = result.error ? [] : result.data
+      .filter((file) => /\.(jpe?g|png|webp|gif)$/i.test(file.name))
+      .map((file) => `surprises/1/${file.name}`)
+      .filter((path) => path !== entry.media_path);
+    const paths = [entry.media_path, ...additional].slice(0, 3);
+    let index = 0;
+    let request = 0;
+    const urls = new Map();
+    photo.addEventListener("error", () => { status.textContent = "Could not load this photo."; });
+    async function showPhoto() {
+      const current = index;
+      const currentRequest = ++request;
+      previous.disabled = next.disabled = true;
+      photo.alt = `${entry.title}: photo ${current + 1} of ${paths.length}`;
+      photo.removeAttribute("src");
+      status.textContent = `Loading photo ${current + 1} of ${paths.length}…`;
+      try {
+        if (!urls.has(paths[current])) urls.set(paths[current], await signed(paths[current]));
+        if (currentRequest !== request) return;
+        photo.src = urls.get(paths[current]);
+        status.textContent = `${current + 1} / ${paths.length}`;
+      } catch {
+        if (currentRequest === request) status.textContent = "Could not load this photo.";
+      } finally {
+        if (currentRequest === request) previous.disabled = next.disabled = paths.length < 2;
+      }
+    }
+    previous.addEventListener("click", () => { index = (index + paths.length - 1) % paths.length; showPhoto(); });
+    next.addEventListener("click", () => { index = (index + 1) % paths.length; showPhoto(); });
+    if (paths.length === 1 && !result.error) controls.hidden = true;
+    showPhoto();
+    return carousel;
+  }
   async function openDay(day, entry, available) {
     content.replaceChildren();
     let videoToPlay = null;
@@ -407,7 +457,9 @@
       node("h2", "modal-title", entry.title),
     );
     content.querySelector("h2").id = "dialog-title";
-    if (entry.media_path) {
+    if (day === 1 && entry.type === "image" && entry.media_path) {
+      content.append(await dayOneCarousel(entry));
+    } else if (entry.media_path) {
       try {
         const url = await signed(entry.media_path);
         let media;

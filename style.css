@@ -359,6 +359,26 @@ dialog::backdrop {
   border-radius: 12px;
   margin: 5px 0 15px;
 }
+.memory-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.memory-carousel-controls[hidden] { display: none; }
+.memory-carousel-button {
+  border: 1px solid #b8907a;
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: #fffaf0;
+  color: #652c2b;
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+.memory-carousel-button:disabled { opacity: .5; cursor: default; }
+.memory-carousel-status { margin: 0; color: #8e5953; font-size: .85rem; text-align: center; }
 .modal-link {
   display: inline-block;
   background: #266a4d;
