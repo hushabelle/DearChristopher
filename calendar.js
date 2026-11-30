@@ -152,6 +152,24 @@
     if (text !== undefined) n.textContent = text;
     return n;
   };
+  let doorOpening = false;
+  function sparkleDoor(door) {
+    const rect = door.getBoundingClientRect();
+    const burst = node("span", "door-sparkle-burst");
+    burst.setAttribute("aria-hidden", "true");
+    burst.style.left = `${rect.left + rect.width / 2}px`;
+    burst.style.top = `${rect.top + rect.height / 2}px`;
+    for (let i = 0; i < 10; i++) {
+      const sparkle = node("span", "door-sparkle", i % 3 === 0 ? "✦" : "✧");
+      const angle = (Math.PI * 2 * i) / 10;
+      const distance = i % 2 === 0 ? 70 : 48;
+      sparkle.style.setProperty("--sparkle-x", `${Math.cos(angle) * distance}px`);
+      sparkle.style.setProperty("--sparkle-y", `${Math.sin(angle) * distance}px`);
+      burst.append(sparkle);
+    }
+    document.body.append(burst);
+    setTimeout(() => burst.remove(), 600);
+  }
   function showError(e) {
     $("app-notice").textContent =
       e?.message || "Something went wrong. Please try again.";
@@ -319,7 +337,17 @@
             .catch(() => {});
         }
       }
-      b.addEventListener("click", () => openDay(day, entry, available));
+      b.addEventListener("click", async () => {
+        if (doorOpening) return;
+        doorOpening = true;
+        sparkleDoor(b);
+        try {
+          await new Promise((resolve) => setTimeout(resolve, 280));
+          await openDay(day, entry, available);
+        } finally {
+          doorOpening = false;
+        }
+      });
       if (existing) existing.replaceWith(b);
       else $("calendar").append(b);
     }

@@ -161,6 +161,29 @@ body {
 .door:hover {
   transform: translateY(-3px);
 }
+.door-sparkle-burst {
+  position: fixed;
+  z-index: 1000;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.door-sparkle {
+  position: absolute;
+  color: #fff4c8;
+  font-size: 21px;
+  line-height: 1;
+  text-shadow: 0 0 7px #f9d875, 0 0 15px #efb853;
+  animation: door-sparkle-burst 550ms ease-out both;
+}
+@keyframes door-sparkle-burst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.25) rotate(-25deg); }
+  20% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--sparkle-x)), calc(-50% + var(--sparkle-y))) scale(.7) rotate(35deg);
+  }
+}
 .door:focus-visible,.close:focus-visible,a:focus-visible {
   outline: 3px solid #ecb64c;
   outline-offset: 3px;
