@@ -372,46 +372,77 @@
   async function photoCarousel(entry, slides) {
     const carousel = node("section", "memory-carousel");
     carousel.setAttribute("aria-label", `Day ${entry.day} photos`);
-    const photo = node("img", "modal-media memory-carousel-image");
+    const track = node("div", "memory-carousel-track");
+    track.tabIndex = 0;
+    track.setAttribute("aria-label", "Photo carousel. Swipe or use the arrow keys to view photos.");
     const caption = node("p", "modal-message memory-carousel-message");
-    const status = node("p", "memory-carousel-status", "Loading photos…");
+    const status = node("p", "memory-carousel-status");
     status.setAttribute("aria-live", "polite");
-    const controls = node("div", "memory-carousel-controls");
-    const previous = node("button", "memory-carousel-button", "‹");
-    const next = node("button", "memory-carousel-button", "›");
-    previous.setAttribute("aria-label", "Previous photo");
-    next.setAttribute("aria-label", "Next photo");
-    previous.type = next.type = "button";
-    controls.append(previous, status, next);
-    carousel.append(photo, controls, caption);
-
+    const dots = node("div", "memory-carousel-dots");
+    dots.setAttribute("aria-label", "Choose a photo");
+    const images = [];
+    const indicators = [];
+    const loads = new Map();
     let index = 0;
-    let request = 0;
-    const urls = new Map();
-    photo.addEventListener("error", () => { status.textContent = "Could not load this photo."; });
-    async function showPhoto() {
-      const current = index;
-      const currentRequest = ++request;
-      previous.disabled = next.disabled = true;
-      photo.alt = `${entry.title}: photo ${current + 1} of ${slides.length}`;
-      caption.textContent = slides[current].message || "";
-      photo.removeAttribute("src");
-      status.textContent = `Loading photo ${current + 1} of ${slides.length}…`;
-      try {
-        if (!urls.has(slides[current].path)) urls.set(slides[current].path, await signed(slides[current].path));
-        if (currentRequest !== request) return;
-        photo.src = urls.get(slides[current].path);
-        status.textContent = `${current + 1} / ${slides.length}`;
-      } catch {
-        if (currentRequest === request) status.textContent = "Could not load this photo.";
-      } finally {
-        if (currentRequest === request) previous.disabled = next.disabled = slides.length < 2;
-      }
+    function loadSlide(i) {
+      if (i < 0 || i >= slides.length || loads.has(i)) return;
+      const load = signed(slides[i].path).then((url) => { images[i].src = url; })
+        .catch(() => { if (index === i) status.textContent = "Could not load this photo."; loads.delete(i); });
+      loads.set(i, load);
     }
-    previous.addEventListener("click", () => { index = (index + slides.length - 1) % slides.length; showPhoto(); });
-    next.addEventListener("click", () => { index = (index + 1) % slides.length; showPhoto(); });
-    if (slides.length === 1) controls.hidden = true;
-    showPhoto();
+    function selectSlide(i) {
+      index = Math.max(0, Math.min(slides.length - 1, i));
+      caption.textContent = slides[index].message || "";
+      status.textContent = `Photo ${index + 1} of ${slides.length}`;
+      indicators.forEach((dot, n) => {
+        dot.classList.toggle("active", n === index);
+        if (n === index) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+      loadSlide(index);
+    }
+    function goTo(i) {
+      const target = Math.max(0, Math.min(slides.length - 1, i));
+      loadSlide(target);
+      track.scrollTo({ left: track.children[target].offsetLeft - track.children[0].offsetLeft, behavior: "smooth" });
+      selectSlide(target);
+    }
+    slides.forEach((slide, i) => {
+      const frame = node("div", "memory-carousel-frame");
+      const photo = node("img", "memory-carousel-image");
+      photo.alt = `${entry.title}: photo ${i + 1} of ${slides.length}`;
+      photo.draggable = false;
+      photo.addEventListener("error", () => { if (index === i) status.textContent = "Could not load this photo."; });
+      frame.append(photo);
+      track.append(frame);
+      images.push(photo);
+      const dot = node("button", "memory-carousel-dot");
+      dot.type = "button";
+      dot.setAttribute("aria-label", `Show photo ${i + 1}`);
+      dot.addEventListener("click", () => goTo(i));
+      dots.append(dot);
+      indicators.push(dot);
+    });
+    track.addEventListener("scroll", () => {
+      if (!track.clientWidth) return;
+      const progress = track.scrollLeft / track.clientWidth;
+      // Fetch an adjacent photo only when the user starts moving toward it.
+      if (Math.abs(progress - Math.round(progress)) > .04) {
+        loadSlide(Math.floor(progress));
+        loadSlide(Math.ceil(progress));
+      }
+      const nearest = Math.max(0, Math.min(slides.length - 1, Math.round(progress)));
+      if (nearest !== index) selectSlide(nearest);
+    }, { passive: true });
+    track.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        goTo(index + (event.key === "ArrowRight" ? 1 : -1));
+      }
+    });
+    if (slides.length === 1) dots.hidden = true;
+    carousel.append(track, dots, status, caption);
+    selectSlide(0);
     return carousel;
   }
   async function getPhotoSlides(entry) {
