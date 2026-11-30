@@ -33,6 +33,8 @@ If you publish a copy, `config.js` will be public, including the two account ema
 
 `config.js` is publicly visible when the site is published. It contains the two calendar account email addresses and a Supabase publishable key; only publish addresses you are comfortable making public. Never put passwords, a Supabase secret key, a `service_role` key or the database password in these files or a public repository. The publishable key is intended for use in a browser; privacy depends on the actual Supabase permissions and row-level security (RLS) policies.
 
+When publishing a change to `style.css`, `calendar.js` or `config.js`, update the matching `?v=` value in `index.html` (for example, from `20261130-1` to `20261130-2`). This gives browsers a new file URL so they are less likely to reuse an older cached version. The page itself must still be refreshed to pick up the new HTML.
+
 Before sharing the link, verify that the `calendar-media` bucket is private, public sign-ups are disabled, and the live policies prevent signed-out and unauthorised users from reading content, and prevent the partner from reading future days and their media. Test the published site on a phone and check real door progress and uploads. The organiser's date and door previews are local and do not change the partner's progress; testing as the partner does.
 
 ## Edit the surprises
