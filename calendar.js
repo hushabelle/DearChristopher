@@ -369,9 +369,9 @@
     });
     return photo;
   }
-  async function dayOneCarousel(entry) {
+  async function photoCarousel(entry, slides) {
     const carousel = node("section", "memory-carousel");
-    carousel.setAttribute("aria-label", "Day 1 photos");
+    carousel.setAttribute("aria-label", `Day ${entry.day} photos`);
     const photo = node("img", "modal-media memory-carousel-image");
     const caption = node("p", "modal-message memory-carousel-message");
     const status = node("p", "memory-carousel-status", "Loading photos…");
@@ -383,22 +383,6 @@
     controls.append(previous, status, next);
     carousel.append(photo, controls, caption);
 
-    const result = await client.storage.from("calendar-media").list("surprises/1", {
-      limit: 100,
-      sortBy: { column: "name", order: "asc" },
-    });
-    const additional = result.error ? [] : result.data
-      .filter((file) => /\.(jpe?g|png|webp|gif)$/i.test(file.name))
-      .map((file) => `surprises/1/${file.name}`)
-      .filter((path) => path !== entry.media_path);
-    const configured = [
-      { path: entry.media_path, message: entry.message },
-      { path: entry.media_path_2, message: entry.message_2 },
-      { path: entry.media_path_3, message: entry.message_3 },
-    ].filter((item) => item.path);
-    const slides = configured.length > 1 ? configured : [
-      configured[0], ...additional.map((path) => ({ path, message: "" })),
-    ].slice(0, 3);
     let index = 0;
     let request = 0;
     const urls = new Map();
@@ -424,9 +408,35 @@
     }
     previous.addEventListener("click", () => { index = (index + slides.length - 1) % slides.length; showPhoto(); });
     next.addEventListener("click", () => { index = (index + 1) % slides.length; showPhoto(); });
-    if (slides.length === 1 && !result.error) controls.hidden = true;
+    if (slides.length === 1) controls.hidden = true;
     showPhoto();
     return carousel;
+  }
+  async function getPhotoSlides(entry) {
+    const result = await client.from("calendar_photos")
+      .select("path,message,position").eq("day", entry.day).order("position");
+    if (!result.error && result.data.length) return result.data;
+
+    // Preserve existing calendars until the new table has been set up.
+    const fallback = [
+      { path: entry.media_path, message: entry.message },
+      { path: entry.media_path_2, message: entry.message_2 },
+      { path: entry.media_path_3, message: entry.message_3 },
+    ].filter((item) => item.path);
+    if (entry.day === 1 && fallback.length === 1) {
+      const files = await client.storage.from("calendar-media").list("surprises/1", {
+        limit: 100, sortBy: { column: "name", order: "asc" },
+      });
+      if (!files.error) {
+        const additional = files.data
+          .filter((file) => /\.(jpe?g|png|webp|gif)$/i.test(file.name))
+          .map((file) => `surprises/1/${file.name}`)
+          .filter((path) => path !== entry.media_path)
+          .slice(0, 2);
+        fallback.push(...additional.map((path) => ({ path, message: "" })));
+      }
+    }
+    return fallback;
   }
   async function openDay(day, entry, available) {
     content.replaceChildren();
@@ -466,8 +476,13 @@
       node("h2", "modal-title", entry.title),
     );
     content.querySelector("h2").id = "dialog-title";
-    if (day === 1 && entry.type === "image" && entry.media_path) {
-      content.append(await dayOneCarousel(entry));
+    let hasPhotoSlides = false;
+    if (entry.type === "image") {
+      const slides = await getPhotoSlides(entry);
+      if (slides.length) {
+        content.append(await photoCarousel(entry, slides));
+        hasPhotoSlides = true;
+      }
     } else if (entry.media_path) {
       try {
         const url = await signed(entry.media_path);
@@ -498,7 +513,7 @@
         content.append(node("p", "notice", "The media could not be loaded."));
       }
     }
-    if (!(day === 1 && entry.type === "image" && entry.media_path)) {
+    if (!hasPhotoSlides) {
       content.append(node("p", "modal-message", entry.message));
     }
     let musicAnimation = null;
