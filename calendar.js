@@ -377,8 +377,10 @@
     const status = node("p", "memory-carousel-status", "Loading photos…");
     status.setAttribute("aria-live", "polite");
     const controls = node("div", "memory-carousel-controls");
-    const previous = node("button", "memory-carousel-button", "← Previous");
-    const next = node("button", "memory-carousel-button", "Next →");
+    const previous = node("button", "memory-carousel-button", "‹");
+    const next = node("button", "memory-carousel-button", "›");
+    previous.setAttribute("aria-label", "Previous photo");
+    next.setAttribute("aria-label", "Next photo");
     previous.type = next.type = "button";
     controls.append(previous, status, next);
     carousel.append(photo, controls, caption);
