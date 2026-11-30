@@ -37,6 +37,8 @@ Open Supabase → Table Editor → `calendar_days` and edit the title, message a
 
 Day 1 can show up to three photos. Keep its `type` as `image` and its `media_path` pointing to the first photo. Upload up to two more JPEG, PNG, WebP or GIF files to `calendar-media/surprises/1/`. The carousel shows the main photo first, followed by the other image files in filename order; if there are more than two extra images, only the first two are used. Photos stay in the private bucket and are loaded when viewed. Other days continue to use one main media file.
 
+To give each day 1 photo its own message, run `calendar-photo-messages.sql` in the Supabase SQL Editor after completing the main setup. In Table Editor → `calendar_photo_messages`, add a row for each photo: set `day` to `1`, `path` to its exact storage path (for example `surprises/1/photo.jpg`), and `message` to the text for that photo. If the first photo has no row, it uses the day 1 message from `calendar_days`; additional photos without rows have no caption. Do not rerun the main setup script on an existing calendar.
+
 The organiser can view the surprise before it unlocks. The partner can read the private day and its media only when the server says its unlock time has passed. The partner can upload JPEG, PNG, GIF, or WebP photos on day 2 once it is available. The website limits individual photo uploads to 10 MB; also set a maximum file size and allowed MIME types in Storage bucket settings if you want server-enforced restrictions. Server bucket-wide restrictions apply to your own surprise media too.
 
 ## 5. Run and publish

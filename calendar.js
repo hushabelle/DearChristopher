@@ -373,6 +373,7 @@
     const carousel = node("section", "memory-carousel");
     carousel.setAttribute("aria-label", "Day 1 photos");
     const photo = node("img", "modal-media memory-carousel-image");
+    const caption = node("p", "modal-message memory-carousel-message");
     const status = node("p", "memory-carousel-status", "Loading photos…");
     status.setAttribute("aria-live", "polite");
     const controls = node("div", "memory-carousel-controls");
@@ -380,7 +381,7 @@
     const next = node("button", "memory-carousel-button", "Next →");
     previous.type = next.type = "button";
     controls.append(previous, status, next);
-    carousel.append(photo, controls);
+    carousel.append(photo, controls, caption);
 
     const result = await client.storage.from("calendar-media").list("surprises/1", {
       limit: 100,
@@ -391,6 +392,8 @@
       .map((file) => `surprises/1/${file.name}`)
       .filter((path) => path !== entry.media_path);
     const paths = [entry.media_path, ...additional].slice(0, 3);
+    const messages = await client.from("calendar_photo_messages").select("path,message").eq("day", 1);
+    const captions = new Map((messages.data || []).map((item) => [item.path, item.message]));
     let index = 0;
     let request = 0;
     const urls = new Map();
@@ -400,6 +403,7 @@
       const currentRequest = ++request;
       previous.disabled = next.disabled = true;
       photo.alt = `${entry.title}: photo ${current + 1} of ${paths.length}`;
+      caption.textContent = captions.get(paths[current]) ?? (current === 0 ? entry.message : "");
       photo.removeAttribute("src");
       status.textContent = `Loading photo ${current + 1} of ${paths.length}…`;
       try {
@@ -489,7 +493,9 @@
         content.append(node("p", "notice", "The media could not be loaded."));
       }
     }
-    content.append(node("p", "modal-message", entry.message));
+    if (!(day === 1 && entry.type === "image" && entry.media_path)) {
+      content.append(node("p", "modal-message", entry.message));
+    }
     let musicAnimation = null;
     if ((entry.type === "song" && songAudio) || spotifyItemUrl(entry.spotify_url)) {
       musicAnimation = makeMusicAnimation();
