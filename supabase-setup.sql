@@ -23,6 +23,10 @@ create table if not exists public.calendar_days (
   title text not null,
   message text not null default '',
   media_path text,
+  media_path_2 text,
+  message_2 text,
+  media_path_3 text,
+  message_3 text,
   spotify_url text
 );
 create table if not exists public.calendar_opens (

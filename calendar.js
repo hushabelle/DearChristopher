@@ -391,9 +391,14 @@
       .filter((file) => /\.(jpe?g|png|webp|gif)$/i.test(file.name))
       .map((file) => `surprises/1/${file.name}`)
       .filter((path) => path !== entry.media_path);
-    const paths = [entry.media_path, ...additional].slice(0, 3);
-    const messages = await client.from("calendar_photo_messages").select("path,message").eq("day", 1);
-    const captions = new Map((messages.data || []).map((item) => [item.path, item.message]));
+    const configured = [
+      { path: entry.media_path, message: entry.message },
+      { path: entry.media_path_2, message: entry.message_2 },
+      { path: entry.media_path_3, message: entry.message_3 },
+    ].filter((item) => item.path);
+    const slides = configured.length > 1 ? configured : [
+      configured[0], ...additional.map((path) => ({ path, message: "" })),
+    ].slice(0, 3);
     let index = 0;
     let request = 0;
     const urls = new Map();
@@ -402,24 +407,24 @@
       const current = index;
       const currentRequest = ++request;
       previous.disabled = next.disabled = true;
-      photo.alt = `${entry.title}: photo ${current + 1} of ${paths.length}`;
-      caption.textContent = captions.get(paths[current]) ?? (current === 0 ? entry.message : "");
+      photo.alt = `${entry.title}: photo ${current + 1} of ${slides.length}`;
+      caption.textContent = slides[current].message || "";
       photo.removeAttribute("src");
-      status.textContent = `Loading photo ${current + 1} of ${paths.length}…`;
+      status.textContent = `Loading photo ${current + 1} of ${slides.length}…`;
       try {
-        if (!urls.has(paths[current])) urls.set(paths[current], await signed(paths[current]));
+        if (!urls.has(slides[current].path)) urls.set(slides[current].path, await signed(slides[current].path));
         if (currentRequest !== request) return;
-        photo.src = urls.get(paths[current]);
-        status.textContent = `${current + 1} / ${paths.length}`;
+        photo.src = urls.get(slides[current].path);
+        status.textContent = `${current + 1} / ${slides.length}`;
       } catch {
         if (currentRequest === request) status.textContent = "Could not load this photo.";
       } finally {
-        if (currentRequest === request) previous.disabled = next.disabled = paths.length < 2;
+        if (currentRequest === request) previous.disabled = next.disabled = slides.length < 2;
       }
     }
-    previous.addEventListener("click", () => { index = (index + paths.length - 1) % paths.length; showPhoto(); });
-    next.addEventListener("click", () => { index = (index + 1) % paths.length; showPhoto(); });
-    if (paths.length === 1 && !result.error) controls.hidden = true;
+    previous.addEventListener("click", () => { index = (index + slides.length - 1) % slides.length; showPhoto(); });
+    next.addEventListener("click", () => { index = (index + 1) % slides.length; showPhoto(); });
+    if (slides.length === 1 && !result.error) controls.hidden = true;
     showPhoto();
     return carousel;
   }
