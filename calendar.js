@@ -23,7 +23,7 @@
   const previewPhotos = [];
   const spotifyPreviews = new Map();
   const wordSearchFound = { organiser: new Map(), partner: new Map() };
-  const wordSearchRows = ["NJRUHRUHJ", "QHOOQORKE", "DUNHCROIT", "AGUHPTWBA", "IIDFOQXEK", "SZVDELWLS", "YLSULTLHU", "HMOPBWEYY", "AYIVYKIKY"];
+  const wordSearchRows = ["UYUOYYUSCMR", "HLORZAKDMPI", "NLZHSHARODH", "IOOOETMHARE", "ZHYZCLDIULL", "HEPLMYSHALO", "TEIVVYRINLC", "RTIILUTNZYV", "DAHCHLHCSPN", "UKIHDHEHZDT", "PSIZADCINIS"];
   const wordSearchWords = ["RUHRUH", "DAISY", "HOLLY", "IVY", "SKATE"];
   let spotifyApiPromise = null;
   let spotifyController = null;
@@ -482,6 +482,8 @@
     const game = node("section", "word-search");
     const instructions = node("p", "word-search-instructions", "Find the festive words. Drag across the letters, or tap the first and last letter.");
     const grid = node("div", "word-search-grid");
+    const gridSize = wordSearchRows[0].length;
+    grid.style.setProperty("--word-search-size", gridSize);
     grid.setAttribute("aria-label", "Word search grid");
     const list = node("div", "word-search-words");
     const status = node("p", "word-search-status");
@@ -502,7 +504,7 @@
     function paint(path = []) {
       const selected = new Set(path.map((p) => key(p.r, p.c)));
       cells.forEach((cell, i) => {
-        cell.classList.toggle("selected", selected.has(key(Math.floor(i / 9), i % 9)));
+        cell.classList.toggle("selected", selected.has(key(Math.floor(i / gridSize), i % gridSize)));
         cell.classList.toggle("found", [...found.values()].some((word) => word.cells.includes(i)));
       });
       wordLabels.forEach((label, word) => label.classList.toggle("found", found.has(word)));
@@ -514,7 +516,7 @@
       const path = pathBetween(a, b);
       const letters = path.map((p) => wordSearchRows[p.r][p.c]).join("");
       const word = wordSearchWords.find((w) => w === letters || w === [...letters].reverse().join(""));
-      if (word && !found.has(word)) found.set(word, { cells: path.map((p) => p.r * 9 + p.c) });
+      if (word && !found.has(word)) found.set(word, { cells: path.map((p) => p.r * gridSize + p.c) });
       start = null;
       paint();
       if (!word) status.textContent = "Not quite—try another word.";
