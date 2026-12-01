@@ -1058,7 +1058,7 @@ dialog[open]::backdrop {
   .door.tall .song-cover, .door.large .song-cover { width: 58px; height: 58px; }
 }
 
-/* A lightweight illustrated video preview that does not download the video. */
+/* Video doors use an illustrated fallback while their thumbnail loads. */
 .door.opened.video-tile {
   background: radial-gradient(circle at 24% 25%, #f6ddb168 0 2px, transparent 3px),
     radial-gradient(circle at 75% 32%, #f6ddb155 0 3px, transparent 4px),
@@ -1071,6 +1071,16 @@ dialog[open]::backdrop {
   color: #fff8e8;
   text-shadow: 0 1px 4px #1e1115;
 }
+.video-thumbnail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+.video-tile.has-video-frame .video-thumbnail { opacity: 1; }
 .video-caption {
   position: absolute;
   inset: 0;

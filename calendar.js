@@ -324,6 +324,27 @@
         } else if (entry?.type === "video") {
           b.classList.add("video-tile");
           b.setAttribute("aria-label", `December ${day}: opened, ${entry.title || "video"}`);
+          if (day === 2 && entry.media_path) {
+            const thumbnail = node("video", "video-thumbnail");
+            thumbnail.muted = true;
+            thumbnail.playsInline = true;
+            thumbnail.preload = "metadata";
+            thumbnail.tabIndex = -1;
+            thumbnail.setAttribute("aria-hidden", "true");
+            thumbnail.addEventListener("loadedmetadata", () => {
+              if (Number.isFinite(thumbnail.duration) && thumbnail.duration > 0) {
+                try { thumbnail.currentTime = Math.min(1, thumbnail.duration / 2); } catch {}
+              }
+            });
+            for (const event of ["loadeddata", "seeked"]) {
+              thumbnail.addEventListener(event, () => b.classList.add("has-video-frame"));
+            }
+            thumbnail.addEventListener("error", () => b.classList.remove("has-video-frame"));
+            b.append(thumbnail);
+            signed(entry.media_path)
+              .then((url) => { if (b.isConnected) thumbnail.src = url; })
+              .catch(() => {});
+          }
           const caption = node("span", "video-caption");
           caption.append(node("span", "video-play-icon", "▶"), node("span", "video-title", entry.title || "A little video"));
           b.append(caption);
