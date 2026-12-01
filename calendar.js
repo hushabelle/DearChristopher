@@ -22,6 +22,9 @@
   const previewedDays = new Set();
   const previewPhotos = [];
   const spotifyPreviews = new Map();
+  const wordSearchFound = { organiser: new Map(), partner: new Map() };
+  const wordSearchRows = ["YCOCOAMUE", "SMGZCTADU", "DNALYPTJF", "OHOHXCJOV", "GRTWBTJYT", "IYYKOKIGQ", "FVNBDCDDY", "TLOVECFMN", "ALMGQCHZG"];
+  const wordSearchWords = ["COCOA", "SNOW", "JOY", "LOVE", "GIFT"];
   let spotifyApiPromise = null;
   let spotifyController = null;
 
@@ -276,7 +279,11 @@
           b.append(bow);
         }
       } else {
-        if (entry?.type === "song") {
+        if (day === 2) {
+          const label = node("span", "door-label");
+          label.append(node("span", "icon", "✦"), node("span", "", "A little word search"));
+          b.append(label);
+        } else if (entry?.type === "song") {
           b.classList.add("song-tile");
           const card = node("span", "song-card");
           const cover = node("span", "song-cover", "♫");
@@ -471,6 +478,92 @@
     }
     return fallback;
   }
+  function makeWordSearch() {
+    const game = node("section", "word-search");
+    const instructions = node("p", "word-search-instructions", "Find the festive words. Drag across the letters, or tap the first and last letter.");
+    const grid = node("div", "word-search-grid");
+    grid.setAttribute("aria-label", "Word search grid");
+    const list = node("div", "word-search-words");
+    const status = node("p", "word-search-status");
+    status.setAttribute("role", "status");
+    const found = wordSearchFound[role];
+    const cells = [];
+    const wordLabels = new Map();
+    let start = null;
+    let pointerStart = null;
+    let moved = false;
+    const key = (r, c) => `${r},${c}`;
+    function pathBetween(a, b) {
+      const dr = b.r - a.r, dc = b.c - a.c;
+      if (dr && dc && Math.abs(dr) !== Math.abs(dc)) return [];
+      const length = Math.max(Math.abs(dr), Math.abs(dc)) + 1;
+      return Array.from({ length }, (_, i) => ({ r: a.r + Math.sign(dr) * i, c: a.c + Math.sign(dc) * i }));
+    }
+    function paint(path = []) {
+      const selected = new Set(path.map((p) => key(p.r, p.c)));
+      cells.forEach((cell, i) => {
+        cell.classList.toggle("selected", selected.has(key(Math.floor(i / 9), i % 9)));
+        cell.classList.toggle("found", [...found.values()].some((word) => word.cells.includes(i)));
+      });
+      wordLabels.forEach((label, word) => label.classList.toggle("found", found.has(word)));
+      status.textContent = found.size === wordSearchWords.length
+        ? "You found them all! A little festive magic for you ♡"
+        : `${found.size} of ${wordSearchWords.length} words found`;
+    }
+    function finish(a, b) {
+      const path = pathBetween(a, b);
+      const letters = path.map((p) => wordSearchRows[p.r][p.c]).join("");
+      const word = wordSearchWords.find((w) => w === letters || w === [...letters].reverse().join(""));
+      if (word && !found.has(word)) found.set(word, { cells: path.map((p) => p.r * 9 + p.c) });
+      start = null;
+      paint();
+      if (!word) status.textContent = "Not quite—try another word.";
+    }
+    function location(target) {
+      const cell = target?.closest?.(".word-search-cell");
+      return cell && grid.contains(cell) ? { r: Number(cell.dataset.row), c: Number(cell.dataset.col) } : null;
+    }
+    function tap(point) {
+      if (start) finish(start, point);
+      else { start = point; paint([point]); status.textContent = "Now choose the last letter."; }
+    }
+    wordSearchRows.forEach((row, r) => [...row].forEach((letter, c) => {
+      const cell = node("button", "word-search-cell", letter);
+      cell.type = "button";
+      cell.dataset.row = r; cell.dataset.col = c;
+      cell.setAttribute("aria-label", `${letter}, row ${r + 1}, column ${c + 1}`);
+      cell.addEventListener("click", (event) => { if (event.detail === 0) tap({ r, c }); });
+      cells.push(cell); grid.append(cell);
+    }));
+    wordSearchWords.forEach((word) => {
+      const label = node("span", "word-search-word", word);
+      wordLabels.set(word, label); list.append(label);
+    });
+    grid.addEventListener("pointerdown", (event) => {
+      const point = location(event.target);
+      if (!point) return;
+      pointerStart = point; moved = false;
+      grid.setPointerCapture(event.pointerId);
+    });
+    grid.addEventListener("pointermove", (event) => {
+      if (!pointerStart) return;
+      const point = location(document.elementFromPoint(event.clientX, event.clientY));
+      if (!point) return;
+      if (point.r !== pointerStart.r || point.c !== pointerStart.c) moved = true;
+      if (moved) paint(pathBetween(pointerStart, point));
+    });
+    grid.addEventListener("pointerup", (event) => {
+      if (!pointerStart) return;
+      const point = location(document.elementFromPoint(event.clientX, event.clientY));
+      if (point) { if (moved) finish(pointerStart, point); else tap(point); }
+      else { start = null; paint(); }
+      pointerStart = null;
+    });
+    grid.addEventListener("pointercancel", () => { pointerStart = null; start = null; paint(); });
+    game.append(instructions, grid, list, status);
+    paint();
+    return game;
+  }
   async function openDay(day, entry, available) {
     content.replaceChildren();
     let videoToPlay = null;
@@ -503,6 +596,13 @@
         return;
       }
       await refresh();
+    }
+    if (day === 2) {
+      content.append(node("p", "modal-tag", "December 2"), node("h2", "modal-title", "A little word search"));
+      content.querySelector("h2").id = "dialog-title";
+      content.append(makeWordSearch());
+      dialog.showModal();
+      return;
     }
     content.append(
       node("p", "modal-tag", `December ${day}`),
