@@ -326,6 +326,9 @@
           b.setAttribute("aria-label", `December ${day}: opened, ${entry.title || "video"}`);
           if (day === 2 && entry.media_path) {
             const thumbnail = node("video", "video-thumbnail");
+            const poster = node("img", "video-thumbnail video-poster");
+            poster.alt = "";
+            poster.setAttribute("aria-hidden", "true");
             thumbnail.muted = true;
             thumbnail.playsInline = true;
             thumbnail.preload = "metadata";
@@ -340,10 +343,17 @@
               thumbnail.addEventListener(event, () => b.classList.add("has-video-frame"));
             }
             thumbnail.addEventListener("error", () => b.classList.remove("has-video-frame"));
-            b.append(thumbnail);
-            signed(entry.media_path)
-              .then((url) => { if (b.isConnected) thumbnail.src = url; })
-              .catch(() => {});
+            const loadVideoFrame = () => {
+              signed(entry.media_path)
+                .then((url) => { if (b.isConnected) thumbnail.src = url; })
+                .catch(() => {});
+            };
+            poster.addEventListener("load", () => b.classList.add("has-video-poster"));
+            poster.addEventListener("error", loadVideoFrame, { once: true });
+            b.append(thumbnail, poster);
+            signed("surprises/2/thumbnail.jpg")
+              .then((url) => { if (b.isConnected) poster.src = url; })
+              .catch(loadVideoFrame);
           }
           const caption = node("span", "video-caption");
           caption.append(node("span", "video-play-icon", "▶"), node("span", "video-title", entry.title || "A little video"));

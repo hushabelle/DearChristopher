@@ -1081,6 +1081,8 @@ dialog[open]::backdrop {
   pointer-events: none;
 }
 .video-tile.has-video-frame .video-thumbnail { opacity: 1; }
+.video-tile.has-video-frame .video-poster { opacity: 0; }
+.video-tile.has-video-poster .video-poster { opacity: 1; }
 .video-caption {
   position: absolute;
   inset: 0;
