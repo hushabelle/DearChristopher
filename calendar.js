@@ -324,7 +324,7 @@
         } else if (entry?.type === "video") {
           b.classList.add("video-tile");
           b.setAttribute("aria-label", `December ${day}: opened, ${entry.title || "video"}`);
-          if (day === 2 && entry.media_path) {
+          if (entry.media_path) {
             const thumbnail = node("video", "video-thumbnail");
             const poster = node("img", "video-thumbnail video-poster");
             poster.alt = "";
@@ -345,13 +345,13 @@
             thumbnail.addEventListener("error", () => b.classList.remove("has-video-frame"));
             const loadVideoFrame = () => {
               signed(entry.media_path)
-                .then((url) => { if (b.isConnected) thumbnail.src = url; })
+                .then((url) => { if (b.isConnected) thumbnail.src = `${url}#t=0.1`; })
                 .catch(() => {});
             };
             poster.addEventListener("load", () => b.classList.add("has-video-poster"));
             poster.addEventListener("error", loadVideoFrame, { once: true });
             b.append(thumbnail, poster);
-            signed("surprises/2/thumbnail.jpg")
+            signed(`surprises/${day}/thumbnail.jpg`)
               .then((url) => { if (b.isConnected) poster.src = url; })
               .catch(loadVideoFrame);
           }
