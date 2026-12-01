@@ -463,6 +463,20 @@ dialog::backdrop {
   font-size: .8rem;
 }
 @media(max-width:700px) {
+  #surprise:has(.word-search) {
+    width: min(96vw, 520px);
+    padding: 24px 12px 20px;
+  }
+  #surprise:has(.word-search) .modal-title {
+    margin-right: 36px;
+    font-size: 1.7rem;
+  }
+  #surprise:has(.word-search) #dialog-content {
+    max-height: calc(85vh - 44px);
+    max-height: calc(85dvh - 44px);
+  }
+  .word-search-grid { gap: 2px; padding: 4px; }
+  .word-search-cell { font-size: clamp(.8rem, 3.6vw, 1.05rem); }
   #surprise:has(.memory-carousel) {
     max-height: 92vh;
     max-height: 92dvh;
