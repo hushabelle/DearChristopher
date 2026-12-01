@@ -19,7 +19,7 @@ This is a personal project that others can copy and adapt for their own calendar
 2. Replace the URL, publishable key, names and account email addresses in **your copy** of `config.js` with your own. Don't use the original calendar's accounts or project details.
 3. In your Supabase project's `calendar_days` table, replace the placeholder messages, add your own media and Spotify links, and check the unlock dates.
 4. The example dates are for **December 2026 in Europe/London**. For another year or time zone, adjust the unlock dates in Supabase; also review the year in `index.html` and the London time-zone references in `calendar.js`.
-5. Some details are personal to this calendar: the organiser's login label is in `index.html`, and the day 2 hot chocolate challenge, day 3 water effect and day 13 fireworks are in `calendar.js`. Change those if they don't fit your version.
+5. Some details are personal to this calendar: the organiser's login label is in `index.html`, and the day 2 water effect, day 3 word search and day 13 fireworks are in `calendar.js`. Change those if they don't fit your version.
 6. Test both accounts, date restrictions and storage privacy before sharing your site. Full steps are in `SETUP-SUPABASE.md`.
 
 If you publish a copy, `config.js` will be public, including the two account email addresses. Use addresses you are comfortable making public, and never include passwords or secret/service-role keys. Each person should protect their own Supabase project with their own access rules.

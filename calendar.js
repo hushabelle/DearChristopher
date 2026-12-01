@@ -279,7 +279,7 @@
           b.append(bow);
         }
       } else {
-        if (day === 2) {
+        if (day === 3) {
           const label = node("span", "door-label");
           label.append(node("span", "icon", "✦"), node("span", "", "A little word search"));
           b.append(label);
@@ -478,6 +478,89 @@
     }
     return fallback;
   }
+  async function videoCarousel(entry, slides) {
+    const carousel = node("section", "memory-carousel video-carousel");
+    carousel.setAttribute("aria-label", `Day ${entry.day} videos`);
+    const track = node("div", "memory-carousel-track");
+    track.tabIndex = 0;
+    track.setAttribute("aria-label", "Video carousel. Swipe or use the arrow keys to choose a video.");
+    const caption = node("p", "modal-message memory-carousel-message");
+    const status = node("p", "memory-carousel-status");
+    status.setAttribute("aria-live", "polite");
+    const dots = node("div", "memory-carousel-dots");
+    dots.setAttribute("aria-label", "Choose a video");
+    const videos = [], indicators = [], loads = new Map();
+    let index = 0;
+    async function playCurrent(i) {
+      const video = videos[i];
+      if (!dialog.open || index !== i || !video.isConnected || !video.src) return;
+      try { await video.play(); }
+      catch (error) {
+        if (error.name !== "NotAllowedError" || !dialog.open || index !== i) return;
+        video.muted = true;
+        try { await video.play(); } catch { /* The visible controls remain available. */ }
+      }
+      if (!dialog.open || index !== i) video.pause();
+    }
+    function loadSlide(i) {
+      if (!loads.has(i)) {
+        const load = signed(slides[i].path).then((url) => {
+          videos[i].src = url;
+          return url;
+        }).catch(() => {
+          if (index === i) status.textContent = "Could not load this video.";
+          loads.delete(i);
+          return null;
+        });
+        loads.set(i, load);
+      }
+      return loads.get(i);
+    }
+    function selectSlide(i) {
+      index = Math.max(0, Math.min(slides.length - 1, i));
+      videos.forEach((video, n) => { if (n !== index) video.pause(); });
+      caption.textContent = slides[index].message || "";
+      status.textContent = `Video ${index + 1} of ${slides.length}`;
+      indicators.forEach((dot, n) => {
+        dot.classList.toggle("active", n === index);
+        if (n === index) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+      const selected = index;
+      loadSlide(selected).then((url) => { if (url) playCurrent(selected); });
+    }
+    function goTo(i) {
+      const target = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ left: track.children[target].offsetLeft - track.children[0].offsetLeft, behavior: "smooth" });
+      selectSlide(target);
+    }
+    slides.forEach((slide, i) => {
+      const frame = node("div", "memory-carousel-frame");
+      const video = node("video", "memory-carousel-image memory-carousel-video");
+      video.controls = true; video.loop = true; video.playsInline = true; video.preload = "none";
+      video.setAttribute("aria-label", `${entry.title}: video ${i + 1} of ${slides.length}`);
+      video.addEventListener("playing", () => $("water-ripples").classList.add("is-playing"));
+      for (const event of ["pause", "ended"]) video.addEventListener(event, () => $("water-ripples").classList.remove("is-playing"));
+      frame.append(video); track.append(frame); videos.push(video);
+      const dot = node("button", "memory-carousel-dot");
+      dot.type = "button"; dot.setAttribute("aria-label", `Show video ${i + 1}`);
+      dot.addEventListener("click", () => goTo(i)); dots.append(dot); indicators.push(dot);
+    });
+    track.addEventListener("scroll", () => {
+      if (!track.clientWidth) return;
+      const nearest = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
+      if (nearest !== index) selectSlide(nearest);
+    }, { passive: true });
+    track.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault(); goTo(index + (event.key === "ArrowRight" ? 1 : -1));
+      }
+    });
+    if (slides.length === 1) dots.hidden = true;
+    carousel.append(track, dots, status, caption);
+    selectSlide(0);
+    return { element: carousel, start: () => loadSlide(index).then((url) => { if (url) playCurrent(index); }) };
+  }
   function makeWordSearch() {
     const game = node("section", "word-search");
     const instructions = node("p", "word-search-instructions", "Find the festive words. Drag across the letters, or tap the first and last letter.");
@@ -571,6 +654,7 @@
     let videoToPlay = null;
     let songAudio = null;
     let spotifyPlayerSetup = null;
+    let videoCarouselStart = null;
     if (!entry || (role === "organiser" && previewDate && !available)) {
       content.append(
         node("p", "modal-tag", `December ${day}`),
@@ -599,8 +683,8 @@
       }
       await refresh();
     }
-    if (day === 2) {
-      content.append(node("p", "modal-tag", "December 2"), node("h2", "modal-title", "A little word search"));
+    if (day === 3) {
+      content.append(node("p", "modal-tag", "December 3"), node("h2", "modal-title", "A little word search"));
       content.querySelector("h2").id = "dialog-title";
       content.append(makeWordSearch());
       dialog.showModal();
@@ -618,6 +702,15 @@
         content.append(await photoCarousel(entry, slides));
         hasPhotoSlides = true;
       }
+    } else if (day === 2 && entry.type === "video") {
+      const result = await client.from("calendar_videos").select("path,message,position").eq("day", day).order("position");
+      const slides = !result.error && result.data.length ? result.data : entry.media_path ? [{ path: entry.media_path, message: entry.message }] : [];
+      if (slides.length) {
+        const carousel = await videoCarousel(entry, slides);
+        content.append(carousel.element);
+        videoCarouselStart = carousel.start;
+        hasPhotoSlides = true;
+      }
     } else if (entry.media_path) {
       try {
         const url = await signed(entry.media_path);
@@ -628,7 +721,7 @@
           media.playsInline = true;
           media.preload = "auto";
           videoToPlay = media;
-          const effectId = day === 13 ? "fireworks" : day === 3 ? "water-ripples" : null;
+          const effectId = day === 13 ? "fireworks" : day === 2 ? "water-ripples" : null;
           if (effectId) {
             media.addEventListener("playing", () => $(effectId).classList.add("is-playing"));
             for (const event of ["pause", "ended"]) {
@@ -690,7 +783,7 @@
       photo.alt = `Photo uploaded for day ${day}`;
       photoSection.append(photo);
     }
-    if (day === 2) {
+    if (day === 3) {
       content.append(photoSection);
       const result = await client
         .from("calendar_uploads")
@@ -722,7 +815,7 @@
         }
       }
     }
-    if (day === 2) {
+    if (day === 3) {
       const form = node("form", "file-field");
       form.append(
         node(
@@ -868,6 +961,7 @@
       content.append(form);
     }
     dialog.showModal();
+    if (videoCarouselStart) videoCarouselStart();
     if (spotifyPlayerSetup) spotifyPlayerSetup();
     if (videoToPlay) {
       try {
