@@ -23,8 +23,8 @@
   const previewPhotos = [];
   const spotifyPreviews = new Map();
   const wordSearchFound = { organiser: new Map(), partner: new Map() };
-  const wordSearchRows = ["YCOCOAMUE", "SMGZCTADU", "DNALYPTJF", "OHOHXCJOV", "GRTWBTJYT", "IYYKOKIGQ", "FVNBDCDDY", "TLOVECFMN", "ALMGQCHZG"];
-  const wordSearchWords = ["COCOA", "SNOW", "JOY", "LOVE", "GIFT"];
+  const wordSearchRows = ["NJRUHRUHJ", "QHOOQORKE", "DUNHCROIT", "AGUHPTWBA", "IIDFOQXEK", "SZVDELWLS", "YLSULTLHU", "HMOPBWEYY", "AYIVYKIKY"];
+  const wordSearchWords = ["RUHRUH", "DAISY", "HOLLY", "IVY", "SKATE"];
   let spotifyApiPromise = null;
   let spotifyController = null;
 
