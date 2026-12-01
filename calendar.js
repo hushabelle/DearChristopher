@@ -259,8 +259,8 @@
           (day - 1) % 5
         ],
       );
-      if ([3, 8, 15, 22].includes(day)) b.classList.add("wide");
-      if ([4, 11, 18].includes(day)) b.classList.add("tall");
+      if ([8, 15, 22].includes(day)) b.classList.add("wide");
+      if ([2, 4, 11, 18].includes(day)) b.classList.add("tall");
       if ([7, 16, 25].includes(day)) b.classList.add("large");
       if (available && !opened) b.classList.add("available");
       if (opened) b.classList.add("opened");
