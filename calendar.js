@@ -324,7 +324,7 @@
         } else if (entry?.type === "video") {
           b.classList.add("video-tile");
           b.setAttribute("aria-label", `December ${day}: opened, ${entry.title || "video"}`);
-          if (entry.media_path) {
+          if (day === 2 || entry.media_path) {
             const thumbnail = node("video", "video-thumbnail");
             const poster = node("img", "video-thumbnail video-poster");
             poster.alt = "";
@@ -343,17 +343,32 @@
               thumbnail.addEventListener(event, () => b.classList.add("has-video-frame"));
             }
             thumbnail.addEventListener("error", () => b.classList.remove("has-video-frame"));
-            const loadVideoFrame = () => {
-              signed(entry.media_path)
-                .then((url) => { if (b.isConnected) thumbnail.src = `${url}#t=0.1`; })
-                .catch(() => {});
+            const loadVideoFrame = async () => {
+              let path = entry.media_path;
+              if (day === 2) {
+                try {
+                  const result = await client.from("calendar_videos")
+                    .select("path").eq("day", day).order("position").limit(1);
+                  if (!result.error && result.data?.length) path = result.data[0].path;
+                } catch { /* Fall back to the day’s original media path. */ }
+              }
+              if (!path) return;
+              try {
+                const url = await signed(path);
+                if (b.isConnected) thumbnail.src = `${url}#t=0.1`;
+              } catch {}
             };
-            poster.addEventListener("load", () => b.classList.add("has-video-poster"));
-            poster.addEventListener("error", loadVideoFrame, { once: true });
-            b.append(thumbnail, poster);
-            signed(`surprises/${day}/thumbnail.jpg`)
-              .then((url) => { if (b.isConnected) poster.src = url; })
-              .catch(loadVideoFrame);
+            b.append(thumbnail);
+            if (day === 2) {
+              loadVideoFrame();
+            } else {
+              poster.addEventListener("load", () => b.classList.add("has-video-poster"));
+              poster.addEventListener("error", loadVideoFrame, { once: true });
+              b.append(poster);
+              signed(`surprises/${day}/thumbnail.jpg`)
+                .then((url) => { if (b.isConnected) poster.src = url; })
+                .catch(loadVideoFrame);
+            }
           }
           const caption = node("span", "video-caption");
           caption.append(node("span", "video-play-icon", "▶"), node("span", "video-title", entry.title || "A little video"));
