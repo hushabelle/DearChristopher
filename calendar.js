@@ -149,6 +149,11 @@
     poem: "✎",
     message: "✉",
   };
+  const wrappingStyles = ["gift-green", "gift-stripe", "gift-navy", "gift-blue", "gift-red"];
+  const wrappingOverrides = {
+    7: "gift-red", 9: "gift-green", 10: "gift-blue",
+    11: "gift-stripe", 12: "gift-green",
+  };
   const node = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -254,11 +259,7 @@
       const b = node("button", "door");
       b.dataset.signature = signature;
       b.type = "button";
-      b.classList.add(
-        ["gift-green", "gift-stripe", "gift-navy", "gift-blue", "gift-red"][
-          (day - 1) % 5
-        ],
-      );
+      b.classList.add(wrappingOverrides[day] || wrappingStyles[(day - 1) % wrappingStyles.length]);
       if ([2, 8, 15, 22].includes(day)) b.classList.add("wide");
       if ([4, 11, 18].includes(day)) b.classList.add("tall");
       if ([7, 16, 25].includes(day)) b.classList.add("large");
