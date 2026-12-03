@@ -41,6 +41,8 @@ Upload photos to the private `calendar-media/surprises/<day>/` folder. In Table 
 
 For this calendar's day 2 video carousel and day 3 word search, run `swap-day-2-and-3.sql` once on the existing project. It backs up the prior rows, creates `calendar_videos` and copies the original day 3 video into its first position. Add further videos to the private `calendar-media/surprises/2/` folder and add rows to `calendar_videos` with `day`, `position`, exact `path` and `message`. Only the selected video loads; it plays and loops when allowed by the browser, and its controls remain available.
 
+For the day 4 song, up to two screenshots in `calendar-media/surprises/4/` appear beneath the Spotify player, ordered by filename. Use filenames such as `01-wrapped.jpg` and `02-top-songs.jpg`; the screenshots stay private and are shown uncropped. Edit the song's message in the day 4 row of `calendar_days`.
+
 The organiser can view the surprise before it unlocks. The partner can read the private day and its media only when the server says its unlock time has passed. The current day 3 word search replaces the earlier hot-chocolate photo-upload UI; existing upload data remains stored. If you re-enable uploads, the website limits individual photo uploads to 10 MB; also set a maximum file size and allowed MIME types in Storage bucket settings if you want server-enforced restrictions. Server bucket-wide restrictions apply to your own surprise media too.
 
 ## 5. Run and publish

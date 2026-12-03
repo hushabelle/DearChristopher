@@ -819,6 +819,23 @@
         }
       } catch {}
     }
+    if (day === 4 && entry.type === "song") {
+      const result = await client.storage.from("calendar-media").list("surprises/4", {
+        limit: 100, sortBy: { column: "name", order: "asc" },
+      });
+      if (!result.error) {
+        const screenshots = result.data
+          .filter((file) => /\.(jpe?g|png|webp|gif)$/i.test(file.name))
+          .slice(0, 2)
+          .map((file) => ({ path: `surprises/4/${file.name}`, message: "" }));
+        if (screenshots.length) {
+          const wrapped = await photoCarousel(entry, screenshots);
+          wrapped.classList.add("wrapped-carousel");
+          wrapped.setAttribute("aria-label", "Spotify Wrapped screenshots");
+          content.append(node("h3", "wrapped-heading", "A little look at my Wrapped"), wrapped);
+        }
+      }
+    }
     const photoSection = node("section", "uploaded-photos");
     function addUploadedPhoto(photo) {
       if (!photoSection.querySelector("h3")) {
