@@ -23,6 +23,7 @@
   const previewPhotos = [];
   const spotifyPreviews = new Map();
   const wordSearchFound = { organiser: new Map(), partner: new Map() };
+  const dayFiveSolved = { organiser: false, partner: false };
   const wordSearchRows = ["UYUOYYUSCMR", "HLORZAKDMPI", "NLZHSHARODH", "IOOOETMHARE", "ZHYZCLDIULL", "HEPLMYSHALO", "TEIVVYRINLC", "RTIILUTNIYV", "DAHCHLHMSPN", "UKIHDHEHZDT", "PSIZADCINIS"];
   const wordSearchWords = ["RUHRUH", "DAISY", "HOLLY", "IVY", "SKATE", "MILO"];
   let spotifyApiPromise = null;
@@ -280,7 +281,11 @@
           b.append(bow);
         }
       } else {
-        if (day === 3) {
+        if (day === 5) {
+          const label = node("span", "door-label");
+          label.append(node("span", "icon", "✧"), node("span", "", "Crack the code"));
+          b.append(label);
+        } else if (day === 3) {
           const label = node("span", "door-label");
           label.append(node("span", "icon", "✦"), node("span", "", "A little word search"));
           b.append(label);
@@ -696,6 +701,64 @@
     paint();
     return game;
   }
+  function makeCodeGame(entry) {
+    const game = node("section", "code-puzzle");
+    const puzzle = node("div", "code-puzzle-prompt");
+    const encoded = node("p", "code-puzzle-code", "JUT UIF TNBMM UIJOHT");
+    const instructions = node("p", "code-puzzle-instructions", "Each letter has been moved one step forward in the alphabet. Move it back to reveal the message.");
+    const form = node("form", "code-puzzle-form");
+    const label = node("label", "", "Your answer");
+    label.htmlFor = "code-puzzle-answer";
+    const input = node("input", "code-puzzle-input");
+    input.id = "code-puzzle-answer";
+    input.type = "text";
+    input.autocomplete = "off";
+    input.placeholder = "Type the secret message";
+    const submit = node("button", "action", "Unlock");
+    submit.type = "submit";
+    const hint = node("button", "code-puzzle-hint", "Need another hint?");
+    hint.type = "button";
+    const status = node("p", "code-puzzle-status");
+    status.setAttribute("role", "status");
+    const reveal = node("div", "code-puzzle-reveal");
+    form.append(label, input, submit);
+    puzzle.append(encoded, instructions, form, hint, status);
+    game.append(puzzle, reveal);
+    hint.addEventListener("click", () => { status.textContent = "The first word is ‘it’s’."; });
+
+    async function showSurprise() {
+      puzzle.hidden = true;
+      reveal.replaceChildren(node("p", "code-puzzle-success", "You cracked it! ♡"));
+      const loading = node("p", "code-puzzle-status", "Loading your surprise…");
+      reveal.append(loading);
+      try {
+        const result = await client.from("calendar_photos")
+          .select("path,message,position").eq("day", 5).order("position");
+        if (result.error) throw result.error;
+        if (!game.isConnected || !dialog.open) return;
+        loading.remove();
+        if (!result.data.length) {
+          reveal.append(node("p", "notice", "Your photos are not quite ready yet. Please try again later."));
+          return;
+        }
+        reveal.append(await photoCarousel(entry, result.data));
+      } catch {
+        if (game.isConnected && dialog.open) loading.textContent = "The photos couldn’t be loaded. Please close and try again.";
+      }
+    }
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const answer = input.value.toLowerCase().replace(/[^a-z]/g, "");
+      if (answer !== "itsthesmallthings") {
+        status.textContent = "Not quite—have another go ♡";
+        return;
+      }
+      dayFiveSolved[role] = true;
+      showSurprise();
+    });
+    if (dayFiveSolved[role]) queueMicrotask(() => { if (game.isConnected && dialog.open) showSurprise(); });
+    return game;
+  }
   async function openDay(day, entry, available) {
     content.replaceChildren();
     let videoToPlay = null;
@@ -734,6 +797,13 @@
       content.append(node("p", "modal-tag", "December 3"), node("h2", "modal-title", "A little word search"));
       content.querySelector("h2").id = "dialog-title";
       content.append(makeWordSearch());
+      dialog.showModal();
+      return;
+    }
+    if (day === 5) {
+      content.append(node("p", "modal-tag", "December 5"), node("h2", "modal-title", "Crack the code"));
+      content.querySelector("h2").id = "dialog-title";
+      content.append(makeCodeGame(entry));
       dialog.showModal();
       return;
     }
@@ -1109,6 +1179,7 @@
   });
   $("preview-clear").addEventListener("click", () => {
     previewedDays.clear();
+    dayFiveSolved.organiser = false;
     clearPreviewPhotos();
     render();
   });

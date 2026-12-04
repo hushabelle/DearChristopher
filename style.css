@@ -448,6 +448,47 @@ dialog::backdrop {
 .word-search-word { padding: 5px 9px; border-radius: 999px; background: #f0e5d4; color: #70443c; font-size: .72rem; font-weight: 700; letter-spacing: .06em; }
 .word-search-word.found { background: #dce9db; color: #28684c; text-decoration: line-through; }
 .word-search-status { margin: 0; color: #815751; font-size: .85rem; text-align: center; }
+.code-puzzle-code {
+  margin: 20px 0;
+  padding: 18px 12px;
+  border: 1px dashed #c6ae91;
+  border-radius: 14px;
+  background: #f1e8d6;
+  color: #702936;
+  text-align: center;
+  font: 700 clamp(1rem, 4vw, 1.25rem)/1.5 'DM Sans', sans-serif;
+  letter-spacing: .12em;
+  overflow-wrap: anywhere;
+}
+.code-puzzle-instructions { color: #825650; line-height: 1.5; }
+.code-puzzle-form { display: grid; gap: 9px; }
+.code-puzzle-input {
+  width: 100%;
+  border: 1px solid #c8b49d;
+  border-radius: 10px;
+  padding: 12px;
+  background: #fffdf7;
+  color: #4e2020;
+  font: inherit;
+  font-size: 16px;
+}
+.code-puzzle-form .action { justify-self: start; }
+.code-puzzle-hint {
+  margin-top: 12px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #825650;
+  font: inherit;
+  font-size: .85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.code-puzzle-status { color: #825650; font-size: .9rem; }
+.code-puzzle-success { color: #28684c; font-weight: 700; }
+.code-puzzle .memory-carousel-dots { flex-wrap: wrap; }
+.code-puzzle .memory-carousel-dot { width: 28px; height: 28px; }
+.code-puzzle .memory-carousel-dot::after { inset: 9px; }
 .modal-link {
   display: inline-block;
   background: #266a4d;
