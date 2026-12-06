@@ -787,12 +787,14 @@
       } while (order.every((piece, i) => piece === i));
     }
     function paint() {
+      board.classList.toggle("is-solved", solved);
       buttons.forEach((button, slot) => {
         const piece = order[slot];
         const x = (piece % 4) * 100 / 3;
         const y = Math.floor(piece / 4) * 100 / 4;
         button.style.backgroundPosition = `${x}% ${y}%`;
         button.classList.toggle("selected", slot === selected);
+        button.disabled = solved;
         button.setAttribute("aria-label", `Position ${slot + 1}, piece ${piece + 1}${slot === selected ? ", selected" : ""}`);
         button.setAttribute("aria-pressed", slot === selected ? "true" : "false");
       });

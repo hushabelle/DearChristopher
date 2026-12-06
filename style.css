@@ -523,6 +523,8 @@ dialog::backdrop {
 }
 .photo-puzzle-piece.selected { outline: 3px solid #e6b54c; outline-offset: -3px; z-index: 1; }
 .photo-puzzle-piece:focus-visible { outline: 3px solid #7b2234; outline-offset: -3px; z-index: 1; }
+.photo-puzzle-board.is-solved { gap: 0; padding: 0; }
+.photo-puzzle-board.is-solved .photo-puzzle-piece { border-radius: 0; cursor: default; }
 .photo-puzzle-message { justify-self: stretch; margin-bottom: 0; }
 .modal-link {
   display: inline-block;
