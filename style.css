@@ -489,6 +489,41 @@ dialog::backdrop {
 .code-puzzle .memory-carousel-dots { flex-wrap: wrap; }
 .code-puzzle .memory-carousel-dot { width: 28px; height: 28px; }
 .code-puzzle .memory-carousel-dot::after { inset: 9px; }
+.photo-puzzle { display: grid; justify-items: center; gap: 10px; }
+.photo-puzzle-instructions, .photo-puzzle-status {
+  margin: 0;
+  color: #825650;
+  line-height: 1.45;
+  text-align: center;
+  font-size: .9rem;
+}
+.photo-puzzle-board {
+  --puzzle-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  width: min(100%, calc(40vh * var(--puzzle-ratio)));
+  width: min(100%, calc(40dvh * var(--puzzle-ratio)));
+  aspect-ratio: var(--puzzle-ratio);
+  padding: 3px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e7dac2;
+}
+.photo-puzzle-piece {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background-repeat: no-repeat;
+  background-size: 400% 500%;
+  cursor: pointer;
+}
+.photo-puzzle-piece.selected { outline: 3px solid #e6b54c; outline-offset: -3px; z-index: 1; }
+.photo-puzzle-piece:focus-visible { outline: 3px solid #7b2234; outline-offset: -3px; z-index: 1; }
+.photo-puzzle-message { justify-self: stretch; margin-bottom: 0; }
 .modal-link {
   display: inline-block;
   background: #266a4d;

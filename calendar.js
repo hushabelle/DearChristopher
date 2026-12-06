@@ -24,6 +24,7 @@
   const spotifyPreviews = new Map();
   const wordSearchFound = { organiser: new Map(), partner: new Map() };
   const dayFiveSolved = { organiser: false, partner: false };
+  const daySevenSolved = { organiser: false, partner: false };
   const wordSearchRows = ["UYUOYYUSCMR", "HLORZAKDMPI", "NLZHSHARODH", "IOOOETMHARE", "ZHYZCLDIULL", "HEPLMYSHALO", "TEIVVYRINLC", "RTIILUTNIYV", "DAHCHLHMSPN", "UKIHDHEHZDT", "PSIZADCINIS"];
   const wordSearchWords = ["RUHRUH", "DAISY", "HOLLY", "IVY", "SKATE", "MILO"];
   let spotifyApiPromise = null;
@@ -281,7 +282,11 @@
           b.append(bow);
         }
       } else {
-        if (day === 5) {
+        if (day === 7 && !daySevenSolved[role]) {
+          const label = node("span", "door-label");
+          label.append(node("span", "icon", "✧"), node("span", "", "A little puzzle"));
+          b.append(label);
+        } else if (day === 5) {
           const label = node("span", "door-label");
           label.append(node("span", "icon", "✧"), node("span", "", "Crack the code"));
           b.append(label);
@@ -387,7 +392,7 @@
           );
           b.append(label);
         }
-        if (entry?.type === "image" && entry.media_path) {
+        if (entry?.type === "image" && entry.media_path && (day !== 7 || daySevenSolved[role])) {
           signed(entry.media_path)
             .then((url) => {
               b.style.backgroundImage = `url(${JSON.stringify(url)})`;
@@ -759,6 +764,96 @@
     if (dayFiveSolved[role]) queueMicrotask(() => { if (game.isConnected && dialog.open) showSurprise(); });
     return game;
   }
+  function makePhotoPuzzle(entry) {
+    const puzzle = node("section", "photo-puzzle");
+    const instructions = node("p", "photo-puzzle-instructions", "Tap two pieces to swap them and put the picture back together.");
+    const board = node("div", "photo-puzzle-board");
+    board.setAttribute("aria-label", "20-piece photo puzzle");
+    const status = node("p", "photo-puzzle-status", "Getting your puzzle ready…");
+    status.setAttribute("role", "status");
+    const message = node("p", "modal-message photo-puzzle-message");
+    message.hidden = true;
+    const userRole = role;
+    let order = Array.from({ length: 20 }, (_, i) => i);
+    let selected = null;
+    let solved = daySevenSolved[userRole];
+    const buttons = [];
+    function shuffle() {
+      do {
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+      } while (order.every((piece, i) => piece === i));
+    }
+    function paint() {
+      buttons.forEach((button, slot) => {
+        const piece = order[slot];
+        const x = (piece % 4) * 100 / 3;
+        const y = Math.floor(piece / 4) * 100 / 4;
+        button.style.backgroundPosition = `${x}% ${y}%`;
+        button.classList.toggle("selected", slot === selected);
+        button.setAttribute("aria-label", `Position ${slot + 1}, piece ${piece + 1}${slot === selected ? ", selected" : ""}`);
+        button.setAttribute("aria-pressed", slot === selected ? "true" : "false");
+      });
+    }
+    function choose(slot) {
+      if (solved) return;
+      if (selected === null) {
+        selected = slot;
+        status.textContent = "Now tap the piece you’d like to swap it with.";
+      } else if (selected === slot) {
+        selected = null;
+        status.textContent = "Choose two pieces to swap.";
+      } else {
+        [order[selected], order[slot]] = [order[slot], order[selected]];
+        selected = null;
+        solved = order.every((piece, i) => piece === i);
+        if (solved) {
+          daySevenSolved[userRole] = true;
+          status.textContent = "You did it! ♡";
+          message.textContent = entry.message || "";
+          message.hidden = !entry.message;
+          render();
+        } else status.textContent = "Lovely! Keep going ♡";
+      }
+      paint();
+    }
+    puzzle.append(instructions, status, board, message);
+    async function prepare() {
+      try {
+        let path = entry.media_path;
+        if (!path) {
+          const result = await client.from("calendar_photos").select("path").eq("day", 7).order("position").limit(1);
+          if (result.error) throw result.error;
+          path = result.data?.[0]?.path;
+        }
+        if (!path) throw new Error("No image configured");
+        const image = await loadPhoto(path);
+        if (!puzzle.isConnected || !dialog.open) return;
+        const ratio = image.naturalWidth / image.naturalHeight;
+        if (Number.isFinite(ratio) && ratio > 0) board.style.setProperty("--puzzle-ratio", ratio);
+        if (!solved) shuffle();
+        for (let slot = 0; slot < 20; slot++) {
+          const button = node("button", "photo-puzzle-piece");
+          button.type = "button";
+          button.style.backgroundImage = `url(${JSON.stringify(image.src)})`;
+          button.addEventListener("click", () => choose(slot));
+          buttons.push(button);
+          board.append(button);
+        }
+        if (solved) {
+          status.textContent = "You did it! ♡";
+          message.textContent = entry.message || "";
+          message.hidden = !entry.message;
+        } else status.textContent = "Choose two pieces to swap.";
+        paint();
+      } catch {
+        if (puzzle.isConnected && dialog.open) status.textContent = "The puzzle image couldn’t be loaded. Please close and try again.";
+      }
+    }
+    return { element: puzzle, prepare };
+  }
   async function openDay(day, entry, available) {
     content.replaceChildren();
     let videoToPlay = null;
@@ -805,6 +900,15 @@
       content.querySelector("h2").id = "dialog-title";
       content.append(makeCodeGame(entry));
       dialog.showModal();
+      return;
+    }
+    if (day === 7) {
+      content.append(node("p", "modal-tag", "December 7"), node("h2", "modal-title", entry.title || "A little puzzle"));
+      content.querySelector("h2").id = "dialog-title";
+      const puzzle = makePhotoPuzzle(entry);
+      content.append(puzzle.element);
+      dialog.showModal();
+      puzzle.prepare();
       return;
     }
     content.append(
@@ -1180,6 +1284,7 @@
   $("preview-clear").addEventListener("click", () => {
     previewedDays.clear();
     dayFiveSolved.organiser = false;
+    daySevenSolved.organiser = false;
     clearPreviewPhotos();
     render();
   });
