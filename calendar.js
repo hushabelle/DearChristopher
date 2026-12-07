@@ -282,11 +282,7 @@
           b.append(bow);
         }
       } else {
-        if (day === 7 && !daySevenSolved[role]) {
-          const label = node("span", "door-label");
-          label.append(node("span", "icon", "✧"), node("span", "", "A little puzzle"));
-          b.append(label);
-        } else if (day === 5) {
+        if (day === 5) {
           const label = node("span", "door-label");
           label.append(node("span", "icon", "✧"), node("span", "", "Crack the code"));
           b.append(label);
@@ -392,7 +388,7 @@
           );
           b.append(label);
         }
-        if (entry?.type === "image" && entry.media_path && (day !== 7 || daySevenSolved[role])) {
+        if (entry?.type === "image" && entry.media_path) {
           signed(entry.media_path)
             .then((url) => {
               b.style.backgroundImage = `url(${JSON.stringify(url)})`;
