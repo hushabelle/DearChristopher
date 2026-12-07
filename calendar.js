@@ -262,7 +262,7 @@
       b.dataset.signature = signature;
       b.type = "button";
       b.classList.add(wrappingOverrides[day] || wrappingStyles[(day - 1) % wrappingStyles.length]);
-      if ([2, 8, 15, 22].includes(day)) b.classList.add("wide");
+      if ([2, 10, 15, 22].includes(day)) b.classList.add("wide");
       if ([4, 11, 18].includes(day)) b.classList.add("tall");
       if ([7, 16, 25].includes(day)) b.classList.add("large");
       if (available && !opened) b.classList.add("available");
