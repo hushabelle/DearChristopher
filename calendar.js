@@ -57,6 +57,26 @@
     return $("music-notes");
   }
 
+  function makeVoiceTape(audio) {
+    const tape = node("div", "voice-tape");
+    tape.setAttribute("aria-hidden", "true");
+    const label = node("div", "voice-tape-label", "a little note for you");
+    const tapeWindow = node("div", "voice-tape-window");
+    const left = node("span", "voice-tape-reel");
+    const right = node("span", "voice-tape-reel");
+    tapeWindow.append(left, node("span", "voice-tape-band"), right);
+    tape.append(label, tapeWindow, node("div", "voice-tape-base"));
+    const setPlaying = (playing) => {
+      tape.classList.toggle("is-playing", playing);
+      $("voice-waves").classList.toggle("is-playing", playing);
+    };
+    audio.addEventListener("playing", () => setPlaying(true));
+    for (const event of ["pause", "ended", "error"]) {
+      audio.addEventListener(event, () => setPlaying(false));
+    }
+    return tape;
+  }
+
   function showSpotifyPlayer(slot, url, title, visual) {
     const fallback = () => {
       if (!slot.isConnected || !dialog.open) return;
@@ -965,6 +985,9 @@
         media.src = url;
         if (media.tagName === "IMG") media.alt = entry.title;
         else media.controls = true;
+        if (day === 8 && entry.type === "message" && media.tagName === "AUDIO") {
+          content.append(makeVoiceTape(media));
+        }
         content.append(media);
       } catch (e) {
         content.append(node("p", "notice", "The media could not be loaded."));
@@ -1304,6 +1327,7 @@
   });
   dialog.addEventListener("close", () => {
     $("music-notes").classList.remove("is-playing");
+    $("voice-waves").classList.remove("is-playing");
     $("fireworks").classList.remove("is-playing");
     $("water-ripples").classList.remove("is-playing");
     content.querySelectorAll("video,audio").forEach((m) => m.pause());
