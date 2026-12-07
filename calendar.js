@@ -766,6 +766,16 @@
   }
   function makePhotoPuzzle(entry) {
     const puzzle = node("section", "photo-puzzle");
+    const decoration = node("div", "photo-puzzle-decoration");
+    decoration.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 3; i++) {
+      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      icon.setAttribute("viewBox", "0 0 48 48");
+      const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      shape.setAttribute("d", "M7 12h11c-2-4 0-7 3-7s5 3 3 7h11v10c4-2 7 0 7 3s-3 5-7 3v11H24c2-4 0-7-3-7s-5 3-3 7H7V28c4 2 7 0 7-3s-3-5-7-3z");
+      icon.append(shape);
+      decoration.append(icon);
+    }
     const instructions = node("p", "photo-puzzle-instructions", "Tap two pieces to swap them and put the picture back together.");
     const board = node("div", "photo-puzzle-board");
     board.setAttribute("aria-label", "20-piece photo puzzle");
@@ -821,7 +831,7 @@
       }
       paint();
     }
-    puzzle.append(instructions, status, board, message);
+    puzzle.append(decoration, instructions, status, board, message);
     async function prepare() {
       try {
         let path = entry.media_path;

@@ -490,6 +490,10 @@ dialog::backdrop {
 .code-puzzle .memory-carousel-dot { width: 28px; height: 28px; }
 .code-puzzle .memory-carousel-dot::after { inset: 9px; }
 .photo-puzzle { display: grid; justify-items: center; gap: 10px; }
+.photo-puzzle-decoration { display: flex; align-items: center; gap: 2px; height: 24px; }
+.photo-puzzle-decoration svg { width: 24px; height: 24px; fill: #ba5660; transform: rotate(-12deg); }
+.photo-puzzle-decoration svg:nth-child(2) { fill: #d5a84f; transform: translateY(-3px) rotate(8deg); }
+.photo-puzzle-decoration svg:nth-child(3) { fill: #4c8064; transform: rotate(16deg); }
 .photo-puzzle-instructions, .photo-puzzle-status {
   margin: 0;
   color: #825650;
