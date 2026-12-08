@@ -26,6 +26,7 @@
   const dayFiveSolved = { organiser: false, partner: false };
   const daySevenSolved = { organiser: false, partner: false };
   const dayTenScratched = { organiser: new Set(), partner: new Set() };
+  let scratchPageScroll = null;
   const wordSearchRows = ["UYUOYYUSCMR", "HLORZAKDMPI", "NLZHSHARODH", "IOOOETMHARE", "ZHYZCLDIULL", "HEPLMYSHALO", "TEIVVYRINLC", "RTIILUTNIYV", "DAHCHLHMSPN", "UKIHDHEHZDT", "PSIZADCINIS"];
   const wordSearchWords = ["RUHRUH", "DAISY", "HOLLY", "IVY", "SKATE", "MILO"];
   let spotifyApiPromise = null;
@@ -883,6 +884,23 @@
     }
     return { element: puzzle, prepare };
   }
+  function lockScratchPage() {
+    scratchPageScroll = { x: window.scrollX, y: window.scrollY };
+    document.body.style.setProperty("--scratch-scroll-top", `${-scratchPageScroll.y}px`);
+    document.body.style.setProperty("--scratch-scroll-left", `${-scratchPageScroll.x}px`);
+    document.documentElement.classList.add("scratch-dialog-open");
+    document.body.classList.add("scratch-dialog-open");
+  }
+  function unlockScratchPage() {
+    if (!scratchPageScroll) return;
+    const { x, y } = scratchPageScroll;
+    scratchPageScroll = null;
+    document.documentElement.classList.remove("scratch-dialog-open");
+    document.body.classList.remove("scratch-dialog-open");
+    document.body.style.removeProperty("--scratch-scroll-top");
+    document.body.style.removeProperty("--scratch-scroll-left");
+    window.scrollTo(x, y);
+  }
   function makeScratchCard(revealedContent, cardNumber, onReveal = () => {}) {
     const card = node("section", "scratch-card");
     card.setAttribute("aria-label", `Scratch card ${cardNumber}`);
@@ -969,6 +987,7 @@
       cover.addEventListener("pointermove", (event) => { if (scratching) scratch(event, false); });
       cover.addEventListener("pointerup", finishScratch);
       cover.addEventListener("pointercancel", finishScratch);
+      cover.addEventListener("touchmove", (event) => event.preventDefault(), { passive: false });
     } else {
       cover.hidden = true;
       status.textContent = "Use the reveal button to open this card.";
@@ -1072,7 +1091,9 @@
       content.querySelector("h2").id = "dialog-title";
       const cards = makeDayTenScratchCards(entry);
       content.append(cards.element);
-      dialog.showModal();
+      lockScratchPage();
+      try { dialog.showModal(); }
+      catch (error) { unlockScratchPage(); throw error; }
       cards.loadImage();
       return;
     }
@@ -1464,6 +1485,7 @@
     if (e.target === dialog) dialog.close();
   });
   dialog.addEventListener("close", () => {
+    unlockScratchPage();
     $("music-notes").classList.remove("is-playing");
     $("voice-waves").classList.remove("is-playing");
     $("fireworks").classList.remove("is-playing");

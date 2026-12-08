@@ -16,6 +16,14 @@ body {
   color: var(--ink);
   font-family: 'DM Sans',sans-serif;
 }
+html.scratch-dialog-open { overflow: hidden; }
+body.scratch-dialog-open {
+  position: fixed;
+  top: var(--scratch-scroll-top);
+  left: var(--scratch-scroll-left);
+  width: 100%;
+  overflow: hidden;
+}
 .page {
   max-width: 1040px;
   margin: auto;
@@ -1296,6 +1304,7 @@ dialog[open]::backdrop {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-x: none;
+  overscroll-behavior-y: contain;
 }
 .music-notes {
   position: absolute;
