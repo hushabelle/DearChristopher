@@ -883,7 +883,7 @@
     }
     return { element: puzzle, prepare };
   }
-  function makeScratchCard(revealedContent, cardNumber) {
+  function makeScratchCard(revealedContent, cardNumber, onReveal = () => {}) {
     const card = node("section", "scratch-card");
     card.setAttribute("aria-label", `Scratch card ${cardNumber}`);
     const surface = node("div", "scratch-card-surface");
@@ -910,6 +910,7 @@
       revealButton.hidden = true;
       contents.removeAttribute("aria-hidden");
       status.textContent = "Revealed! ♡";
+      onReveal();
     }
     function point(event) {
       const rect = cover.getBoundingClientRect();
@@ -979,16 +980,26 @@
     const cards = node("div", "scratch-cards");
     const image = node("img", "scratch-card-image");
     image.alt = entry.title || "A photo for you";
-    const first = makeScratchCard(image, 1);
+    const userRole = role;
+    const imageMessage = node("p", "modal-message scratch-image-message");
+    imageMessage.hidden = true;
+    const first = makeScratchCard(image, 1, () => { imageMessage.hidden = !imageMessage.textContent; });
+    first.append(imageMessage);
     const second = makeScratchCard(node("p", "scratch-card-note", entry.message || "Your prize is on its way ♡"), 2);
     cards.append(first, second);
     async function loadImage() {
       try {
         let path = entry.media_path;
-        if (!path) {
-          const photos = await client.from("calendar_photos").select("path").eq("day", 10).order("position").limit(1);
-          if (photos.error) throw photos.error;
-          path = photos.data?.[0]?.path;
+        let photos = null;
+        try {
+          photos = await client.from("calendar_photos")
+            .select("path,message,position").eq("day", 10).order("position");
+        } catch { /* Keep the existing image available if the caption lookup fails. */ }
+        if (photos && !photos.error) {
+          if (!path) path = photos.data?.[0]?.path;
+          const matchingPhoto = photos.data?.find((photo) => photo.path === path);
+          imageMessage.textContent = matchingPhoto?.message || "";
+          imageMessage.hidden = !dayTenScratched[userRole].has(1) || !imageMessage.textContent;
         }
         if (!path) throw new Error("No image configured");
         const url = await signed(path);

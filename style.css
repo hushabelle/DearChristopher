@@ -609,6 +609,7 @@ dialog::backdrop {
   cursor: pointer;
 }
 .scratch-card-status { margin: 3px 0 0; color: #825650; font-size: .8rem; }
+.scratch-image-message { margin: 12px 0 0; }
 .modal-link {
   display: inline-block;
   background: #266a4d;
