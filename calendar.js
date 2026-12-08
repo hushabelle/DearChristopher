@@ -1076,7 +1076,7 @@
     const message = node("textarea");
     message.rows = 3;
     message.maxLength = 500;
-    message.placeholder = "A little note for Anna…";
+    message.placeholder = "let me know!!";
     messageLabel.append(message);
     const save = node("button", "action", role === "organiser" ? "Preview song" : "Share song");
     save.type = "submit";
