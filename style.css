@@ -579,16 +579,11 @@ dialog::backdrop {
 .photo-puzzle-board.is-solved .photo-puzzle-piece { border-radius: 0; cursor: default; }
 .photo-puzzle-message { justify-self: stretch; margin-bottom: 0; }
 .scratch-cards { display: grid; gap: 22px; }
-.scratch-card-title {
-  margin: 0 0 9px;
-  color: #71323c;
-  font: 600 1.05rem 'Playfair Display', Georgia, serif;
-}
 .scratch-card-surface {
   position: relative;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  border: 1px solid #dfcaa3;
+  border: 2px dashed #c9a977;
   border-radius: 14px;
   background: #f4ead7;
 }

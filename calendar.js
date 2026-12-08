@@ -883,9 +883,9 @@
     }
     return { element: puzzle, prepare };
   }
-  function makeScratchCard(title, revealedContent, cardNumber) {
+  function makeScratchCard(revealedContent, cardNumber) {
     const card = node("section", "scratch-card");
-    const heading = node("h3", "scratch-card-title", title);
+    card.setAttribute("aria-label", `Scratch card ${cardNumber}`);
     const surface = node("div", "scratch-card-surface");
     const contents = node("div", "scratch-card-contents");
     contents.append(revealedContent);
@@ -895,7 +895,7 @@
     cover.setAttribute("aria-hidden", "true");
     const revealButton = node("button", "scratch-card-reveal", "Reveal card");
     revealButton.type = "button";
-    revealButton.setAttribute("aria-label", `Reveal ${title.toLowerCase()}`);
+    revealButton.setAttribute("aria-label", `Reveal scratch card ${cardNumber}`);
     const status = node("p", "scratch-card-status", "Scratch to reveal, or use the reveal button.");
     status.setAttribute("role", "status");
     const saved = dayTenScratched[role];
@@ -939,7 +939,7 @@
       if (transparent / samples >= .35) reveal();
     }
     surface.append(contents, cover);
-    card.append(heading, surface, revealButton, status);
+    card.append(surface, revealButton, status);
     if (revealed) {
       reveal();
       return card;
@@ -955,8 +955,10 @@
       context.fillRect(0, 0, cover.width, cover.height);
       context.fillStyle = "#765230";
       context.textAlign = "center";
-      context.font = "bold 38px Georgia, serif";
-      context.fillText("✦  scratch here  ✦", cover.width / 2, cover.height / 2);
+      context.font = "bold 42px Georgia, serif";
+      context.fillText("✦  LUCKY SCRATCH  ✦", cover.width / 2, cover.height / 2 - 10);
+      context.font = "28px Georgia, serif";
+      context.fillText("scratch to reveal", cover.width / 2, cover.height / 2 + 42);
       cover.addEventListener("pointerdown", (event) => {
         event.preventDefault();
         scratching = true;
@@ -977,8 +979,8 @@
     const cards = node("div", "scratch-cards");
     const image = node("img", "scratch-card-image");
     image.alt = entry.title || "A photo for you";
-    const first = makeScratchCard("A little picture", image, 1);
-    const second = makeScratchCard("A little note", node("p", "scratch-card-note", entry.message || "A little note is on its way ♡"), 2);
+    const first = makeScratchCard(image, 1);
+    const second = makeScratchCard(node("p", "scratch-card-note", entry.message || "Your prize is on its way ♡"), 2);
     cards.append(first, second);
     async function loadImage() {
       try {
