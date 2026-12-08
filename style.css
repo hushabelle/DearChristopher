@@ -578,6 +578,42 @@ dialog::backdrop {
 .photo-puzzle-board.is-solved { gap: 0; padding: 0; }
 .photo-puzzle-board.is-solved .photo-puzzle-piece { border-radius: 0; cursor: default; }
 .photo-puzzle-message { justify-self: stretch; margin-bottom: 0; }
+.scratch-cards { display: grid; gap: 22px; }
+.scratch-card-title {
+  margin: 0 0 9px;
+  color: #71323c;
+  font: 600 1.05rem 'Playfair Display', Georgia, serif;
+}
+.scratch-card-surface {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border: 1px solid #dfcaa3;
+  border-radius: 14px;
+  background: #f4ead7;
+}
+.scratch-card-contents {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+}
+.scratch-card-image { display: block; width: 100%; height: 100%; object-fit: contain; }
+.scratch-card-note { margin: auto; padding: 18px; line-height: 1.55; text-align: center; white-space: pre-wrap; }
+.scratch-card-cover { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.scratch-card-reveal {
+  margin-top: 8px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #825650;
+  font: inherit;
+  font-size: .8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.scratch-card-status { margin: 3px 0 0; color: #825650; font-size: .8rem; }
 .modal-link {
   display: inline-block;
   background: #266a4d;

@@ -25,6 +25,7 @@
   const wordSearchFound = { organiser: new Map(), partner: new Map() };
   const dayFiveSolved = { organiser: false, partner: false };
   const daySevenSolved = { organiser: false, partner: false };
+  const dayTenScratched = { organiser: new Set(), partner: new Set() };
   const wordSearchRows = ["UYUOYYUSCMR", "HLORZAKDMPI", "NLZHSHARODH", "IOOOETMHARE", "ZHYZCLDIULL", "HEPLMYSHALO", "TEIVVYRINLC", "RTIILUTNIYV", "DAHCHLHMSPN", "UKIHDHEHZDT", "PSIZADCINIS"];
   const wordSearchWords = ["RUHRUH", "DAISY", "HOLLY", "IVY", "SKATE", "MILO"];
   let spotifyApiPromise = null;
@@ -882,6 +883,120 @@
     }
     return { element: puzzle, prepare };
   }
+  function makeScratchCard(title, revealedContent, cardNumber) {
+    const card = node("section", "scratch-card");
+    const heading = node("h3", "scratch-card-title", title);
+    const surface = node("div", "scratch-card-surface");
+    const contents = node("div", "scratch-card-contents");
+    contents.append(revealedContent);
+    const cover = node("canvas", "scratch-card-cover");
+    cover.width = 720;
+    cover.height = 480;
+    cover.setAttribute("aria-hidden", "true");
+    const revealButton = node("button", "scratch-card-reveal", "Reveal card");
+    revealButton.type = "button";
+    revealButton.setAttribute("aria-label", `Reveal ${title.toLowerCase()}`);
+    const status = node("p", "scratch-card-status", "Scratch to reveal, or use the reveal button.");
+    status.setAttribute("role", "status");
+    const saved = dayTenScratched[role];
+    let revealed = saved.has(cardNumber);
+    let scratching = false;
+    let context = null;
+    function reveal() {
+      if (revealed && cover.hidden) return;
+      revealed = true;
+      saved.add(cardNumber);
+      cover.hidden = true;
+      revealButton.hidden = true;
+      contents.removeAttribute("aria-hidden");
+      status.textContent = "Revealed! ♡";
+    }
+    function point(event) {
+      const rect = cover.getBoundingClientRect();
+      return { x: (event.clientX - rect.left) * cover.width / rect.width,
+        y: (event.clientY - rect.top) * cover.height / rect.height };
+    }
+    function scratch(event, beginning) {
+      if (!context || revealed) return;
+      const p = point(event);
+      context.globalCompositeOperation = "destination-out";
+      context.lineWidth = 68;
+      context.lineCap = "round";
+      context.lineJoin = "round";
+      if (beginning) { context.beginPath(); context.moveTo(p.x, p.y); }
+      context.lineTo(p.x, p.y);
+      context.stroke();
+    }
+    function finishScratch() {
+      if (!scratching || !context || revealed) return;
+      scratching = false;
+      const pixels = context.getImageData(0, 0, cover.width, cover.height).data;
+      let transparent = 0, samples = 0;
+      for (let i = 3; i < pixels.length; i += 64) {
+        samples++;
+        if (pixels[i] < 128) transparent++;
+      }
+      if (transparent / samples >= .35) reveal();
+    }
+    surface.append(contents, cover);
+    card.append(heading, surface, revealButton, status);
+    if (revealed) {
+      reveal();
+      return card;
+    }
+    contents.setAttribute("aria-hidden", "true");
+    context = cover.getContext("2d", { willReadFrequently: true });
+    if (context) {
+      const gradient = context.createLinearGradient(0, 0, cover.width, cover.height);
+      gradient.addColorStop(0, "#c5a565");
+      gradient.addColorStop(.5, "#f4dfaf");
+      gradient.addColorStop(1, "#b99356");
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, cover.width, cover.height);
+      context.fillStyle = "#765230";
+      context.textAlign = "center";
+      context.font = "bold 38px Georgia, serif";
+      context.fillText("✦  scratch here  ✦", cover.width / 2, cover.height / 2);
+      cover.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        scratching = true;
+        cover.setPointerCapture(event.pointerId);
+        scratch(event, true);
+      });
+      cover.addEventListener("pointermove", (event) => { if (scratching) scratch(event, false); });
+      cover.addEventListener("pointerup", finishScratch);
+      cover.addEventListener("pointercancel", finishScratch);
+    } else {
+      cover.hidden = true;
+      status.textContent = "Use the reveal button to open this card.";
+    }
+    revealButton.addEventListener("click", reveal);
+    return card;
+  }
+  function makeDayTenScratchCards(entry) {
+    const cards = node("div", "scratch-cards");
+    const image = node("img", "scratch-card-image");
+    image.alt = entry.title || "A photo for you";
+    const first = makeScratchCard("A little picture", image, 1);
+    const second = makeScratchCard("A little note", node("p", "scratch-card-note", entry.message || "A little note is on its way ♡"), 2);
+    cards.append(first, second);
+    async function loadImage() {
+      try {
+        let path = entry.media_path;
+        if (!path) {
+          const photos = await client.from("calendar_photos").select("path").eq("day", 10).order("position").limit(1);
+          if (photos.error) throw photos.error;
+          path = photos.data?.[0]?.path;
+        }
+        if (!path) throw new Error("No image configured");
+        const url = await signed(path);
+        if (cards.isConnected) image.src = url;
+      } catch {
+        if (cards.isConnected) image.alt = "The picture couldn’t be loaded. Please close and try again.";
+      }
+    }
+    return { element: cards, loadImage };
+  }
   async function openDay(day, entry, available) {
     content.replaceChildren();
     let videoToPlay = null;
@@ -937,6 +1052,15 @@
       content.append(puzzle.element);
       dialog.showModal();
       puzzle.prepare();
+      return;
+    }
+    if (day === 10) {
+      content.append(node("p", "modal-tag", "December 10"), node("h2", "modal-title", entry.title || "A little surprise"));
+      content.querySelector("h2").id = "dialog-title";
+      const cards = makeDayTenScratchCards(entry);
+      content.append(cards.element);
+      dialog.showModal();
+      cards.loadImage();
       return;
     }
     content.append(
@@ -1316,6 +1440,7 @@
     previewedDays.clear();
     dayFiveSolved.organiser = false;
     daySevenSolved.organiser = false;
+    dayTenScratched.organiser.clear();
     clearPreviewPhotos();
     render();
   });
