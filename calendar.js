@@ -30,7 +30,9 @@
   const wordSearchRows = ["UYUOYYUSCMR", "HLORZAKDMPI", "NLZHSHARODH", "IOOOETMHARE", "ZHYZCLDIULL", "HEPLMYSHALO", "TEIVVYRINLC", "RTIILUTNIYV", "DAHCHLHMSPN", "UKIHDHEHZDT", "PSIZADCINIS"];
   const wordSearchWords = ["RUHRUH", "DAISY", "HOLLY", "IVY", "SKATE", "MILO"];
   let spotifyApiPromise = null;
-  let spotifyController = null;
+  const spotifyControllers = new Map();
+  const spotifyPlaying = new Set();
+  const spotifyRequests = new WeakMap();
 
   function loadSpotifyApi() {
     if (!spotifyApiPromise) {
@@ -79,9 +81,30 @@
     return tape;
   }
 
+  function disposeSpotifyPlayers(container = null) {
+    for (const [slot, controller] of spotifyControllers) {
+      if (container && !container.contains(slot)) continue;
+      spotifyRequests.delete(slot);
+      spotifyPlaying.delete(controller);
+      spotifyControllers.delete(slot);
+      controller.destroy();
+    }
+    $("music-notes").classList.toggle("is-playing", spotifyPlaying.size > 0);
+  }
+
   function showSpotifyPlayer(slot, url, title, visual) {
+    const previous = spotifyControllers.get(slot);
+    if (previous) {
+      spotifyPlaying.delete(previous);
+      spotifyControllers.delete(slot);
+      previous.destroy();
+      visual.classList.toggle("is-playing", spotifyPlaying.size > 0);
+    }
+    const request = {};
+    spotifyRequests.set(slot, request);
+    const isCurrent = () => spotifyRequests.get(slot) === request && slot.isConnected && dialog.open;
     const fallback = () => {
-      if (!slot.isConnected || !dialog.open) return;
+      if (!isCurrent()) return;
       const player = node("iframe", "spotify-embed");
       player.src = url.replace("open.spotify.com/", "open.spotify.com/embed/");
       player.title = `Spotify player: ${title}`;
@@ -91,21 +114,28 @@
       slot.replaceChildren(player);
     };
     loadSpotifyApi().then((api) => {
-      if (!slot.isConnected || !dialog.open) return;
+      if (!isCurrent()) return;
       const target = node("div");
       slot.replaceChildren(target);
       api.createController(target, { url, width: "100%", height: 152 }, (controller) => {
-        if (!slot.isConnected || !dialog.open) {
+        if (!isCurrent()) {
           controller.destroy();
           return;
         }
-        spotifyController = controller;
-        controller.addListener("playback_started", () => visual.classList.add("is-playing"));
+        spotifyControllers.set(slot, controller);
+        controller.addListener("playback_started", () => {
+          if (!isCurrent()) return;
+          spotifyPlaying.add(controller);
+          visual.classList.add("is-playing");
+        });
         controller.addListener("playback_update", (event) => {
           if (!event.data || typeof event.data.isPaused !== "boolean") return;
+          if (!isCurrent()) return;
           // Buffering can briefly change at startup without the user pausing.
           if (event.data.isBuffering) return;
-          visual.classList.toggle("is-playing", !event.data.isPaused);
+          if (event.data.isPaused) spotifyPlaying.delete(controller);
+          else spotifyPlaying.add(controller);
+          visual.classList.toggle("is-playing", spotifyPlaying.size > 0);
         });
       });
     }).catch(fallback);
@@ -1029,11 +1059,110 @@
     }
     return { element: cards, loadImage };
   }
+  function makeSongSwap() {
+    const section = node("section", "song-swap");
+    const actual = node("div", "song-swap-response");
+    const preview = node("div", "song-swap-response");
+    const form = node("form", "song-swap-form");
+    const linkLabel = node("label", "", "Spotify song link");
+    const link = node("input");
+    link.type = "text";
+    link.inputMode = "url";
+    link.placeholder = "https://open.spotify.com/track/…";
+    link.required = true;
+    link.autocomplete = "off";
+    linkLabel.append(link);
+    const messageLabel = node("label", "", "Why this song? (optional)");
+    const message = node("textarea");
+    message.rows = 3;
+    message.maxLength = 500;
+    message.placeholder = "A little note for Anna…";
+    messageLabel.append(message);
+    const save = node("button", "action", role === "organiser" ? "Preview song" : "Share song");
+    save.type = "submit";
+    save.disabled = true;
+    const status = node("p", "notice song-swap-status");
+    status.setAttribute("role", "status");
+    form.append(linkLabel, messageLabel, save, status);
+    section.append(
+      node("h3", "song-swap-heading", "Your turn: send me a song"),
+      node("p", "song-swap-intro", "Pick a song for me! In Spotify, tap Share, copy the link and paste it below."),
+    );
+    if (role === "organiser") {
+      section.append(node("p", "notice", "Organiser preview: songs you enter here are not saved."));
+    }
+    section.append(actual, form, preview);
+
+    const renderSong = (container, choice, title) => {
+      disposeSpotifyPlayers(container);
+      container.replaceChildren();
+      if (!choice) return;
+      const slot = node("div", "spotify-player");
+      container.append(node("h4", "song-swap-song-title", title), slot);
+      if (choice.message) container.append(node("p", "song-swap-message", choice.message));
+      showSpotifyPlayer(slot, choice.spotify_url, title, makeMusicAnimation());
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const url = spotifyItemUrl(link.value);
+      if (!url || !/^https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]{22}$/.test(url)) {
+        status.textContent = "Please paste a Spotify song link beginning open.spotify.com/track/.";
+        return;
+      }
+      const choice = { spotify_url: url, message: message.value.trim() };
+      if (role === "organiser") {
+        renderSong(preview, choice, "Your test song");
+        status.textContent = "Preview only — nothing has been saved.";
+        return;
+      }
+      save.disabled = true;
+      status.textContent = "Saving your song…";
+      const result = await client.from("calendar_song_swaps").upsert({
+        day: 9, submitted_by: user.id, ...choice, updated_at: new Date().toISOString(),
+      }, { onConflict: "day" });
+      if (!section.isConnected || !dialog.open) return;
+      save.disabled = false;
+      if (result.error) {
+        status.textContent = "Couldn’t save your song. Please try again.";
+        return;
+      }
+      renderSong(actual, choice, "Your song for Anna");
+      save.textContent = "Update song";
+      status.textContent = "Your song has been shared!";
+    });
+
+    return {
+      element: section,
+      async load() {
+        const result = await client.from("calendar_song_swaps").select("spotify_url,message").eq("day", 9).maybeSingle();
+        if (!section.isConnected || !dialog.open) return;
+        if (result.error) {
+          status.textContent = "Couldn’t load the song swap. Please close and try again.";
+          if (role === "organiser") save.disabled = false;
+          return;
+        }
+        if (result.data) {
+          renderSong(actual, result.data, role === "organiser" ? "Christopher’s song" : "Your song for Anna");
+          if (role === "partner") {
+            link.value = result.data.spotify_url;
+            message.value = result.data.message || "";
+            save.textContent = "Update song";
+          }
+        } else if (role === "organiser") {
+          actual.append(node("p", "notice", "Christopher hasn’t shared a song yet."));
+        }
+        save.disabled = false;
+      },
+    };
+  }
+
   async function openDay(day, entry, available) {
     content.replaceChildren();
     let videoToPlay = null;
     let songAudio = null;
     let spotifyPlayerSetup = null;
+    let songSwapStart = null;
     let videoCarouselStart = null;
     if (!entry || (role === "organiser" && previewDate && !available)) {
       content.append(
@@ -1181,6 +1310,11 @@
           content.append(a);
         }
       } catch {}
+    }
+    if (day === 9) {
+      const songSwap = makeSongSwap();
+      content.append(songSwap.element);
+      songSwapStart = songSwap.load;
     }
     if (day === 4 && entry.type === "song") {
       const result = await client.storage.from("calendar-media").list("surprises/4", {
@@ -1390,6 +1524,7 @@
     dialog.showModal();
     if (videoCarouselStart) videoCarouselStart();
     if (spotifyPlayerSetup) spotifyPlayerSetup();
+    if (songSwapStart) songSwapStart();
     if (videoToPlay) {
       try {
         await videoToPlay.play();
@@ -1491,10 +1626,7 @@
     $("fireworks").classList.remove("is-playing");
     $("water-ripples").classList.remove("is-playing");
     content.querySelectorAll("video,audio").forEach((m) => m.pause());
-    if (spotifyController) {
-      spotifyController.destroy();
-      spotifyController = null;
-    }
+    disposeSpotifyPlayers();
     content.querySelectorAll(".spotify-embed").forEach((player) => player.remove());
   });
   client.auth.getSession().then(({ data, error }) => {
