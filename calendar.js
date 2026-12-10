@@ -919,17 +919,23 @@
     const puzzle = node("div", "word-game-puzzle");
     const grid = node("div", "word-game-grid");
     grid.setAttribute("aria-label", "Your guesses");
-    grid.tabIndex = 0;
-    const keyboard = node("div", "word-game-keyboard");
-    keyboard.setAttribute("aria-label", "Word game keyboard");
-    const keys = new Map();
+    const form = node("form", "word-game-form");
+    const input = node("input", "word-game-input");
+    input.type = "text"; input.maxLength = 5; input.autocomplete = "off";
+    input.autocapitalize = "characters"; input.spellcheck = false;
+    input.setAttribute("aria-label", "Your five-letter guess. Tap the boxes and type.");
+    input.setAttribute("enterkeyhint", "go");
+    const submit = node("button", "action word-game-submit", "Guess");
+    submit.type = "submit";
     let currentGuess = "";
+    let checking = false;
     const retry = node("button", "word-game-retry", "Try again");
     retry.type = "button"; retry.hidden = true;
     const status = node("p", "word-game-status");
     status.setAttribute("role", "status");
     const reveal = node("div", "word-game-reveal");
-    puzzle.append(node("p", "word-game-instructions", "Guess the five-letter word in six tries. Green means the right letter in the right place; gold means it belongs elsewhere."), grid, keyboard, retry, status);
+    form.append(grid, submit);
+    puzzle.append(node("p", "word-game-instructions", "Guess the five-letter word in six tries. Tap the boxes to type. Green means the right letter in the right place; gold means it belongs elsewhere."), form, retry, status);
     game.append(puzzle, reveal);
     function draw() {
       grid.replaceChildren();
@@ -943,6 +949,7 @@
           if (submitted) cell.setAttribute("aria-label", `${word[i]}: ${scores[i] === "correct" ? "correct place" : scores[i] === "present" ? "in the word, different place" : "not used in this position"}`);
           line.append(cell);
         }
+        if (row === guesses.length && guesses.length < 6 && !guesses.includes(answer)) line.append(input);
         grid.append(line);
       }
     }
@@ -975,69 +982,49 @@
         if (game.isConnected && dialog.open) loading.textContent = "The memories couldn’t be loaded. Please close and try again.";
       }
     }
-    function updateKeyboard() {
-      const rank = { absent: 1, present: 2, correct: 3 };
-      const best = {};
-      for (const guess of guesses) {
-        scoreWordGuess(guess, answer).forEach((score, i) => {
-          if (!best[guess[i]] || rank[score] > rank[best[guess[i]]]) best[guess[i]] = score;
-        });
-      }
-      for (const [letter, button] of keys) {
-        button.classList.remove("correct", "present", "absent");
-        if (best[letter]) button.classList.add(best[letter]);
-      }
-    }
-    function enterKey(key) {
-      if (guesses.length >= 6 || guesses.includes(answer)) return;
-      if (key === "BACKSPACE") { currentGuess = currentGuess.slice(0, -1); status.textContent = ""; draw(); return; }
-      if (key !== "ENTER") {
-        if (/^[A-Z]$/.test(key) && currentGuess.length < 5) currentGuess += key;
-        status.textContent = ""; draw(); return;
-      }
+    input.addEventListener("input", () => {
+      currentGuess = input.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 5);
+      input.value = currentGuess;
+      const row = grid.children[guesses.length];
+      if (row) for (let i = 0; i < 5; i++) row.children[i].textContent = currentGuess[i] || "";
+      status.textContent = "";
+    });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (checking || guesses.length >= 6 || guesses.includes(answer)) return;
       if (currentGuess.length !== 5) { status.textContent = "Enter five letters for your guess."; return; }
       const guess = currentGuess;
+      if (guess !== answer) {
+        checking = true; input.readOnly = true; submit.disabled = true;
+        status.textContent = "Checking your word…";
+        try {
+          const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${guess.toLowerCase()}`, { signal: AbortSignal.timeout(8000) });
+          if (response.status === 404) { status.textContent = "That word isn’t in the dictionary. Try another!"; return; }
+          if (!response.ok) throw new Error("Dictionary unavailable");
+        } catch {
+          status.textContent = "Couldn’t check that word. Please try again when you’re connected.";
+          return;
+        } finally {
+          checking = false; input.readOnly = false; submit.disabled = false;
+        }
+        if (!game.isConnected || !dialog.open) return;
+      }
       guesses.push(guess);
-      currentGuess = "";
+      currentGuess = ""; input.value = "";
       draw();
-      updateKeyboard();
       if (guess === answer) { showSurprise(); return; }
       if (guesses.length >= 6) {
-        keyboard.hidden = true; retry.hidden = false;
+        form.hidden = true; retry.hidden = false;
         status.textContent = "Not quite this time — have another go!";
-      } else status.textContent = `${6 - guesses.length} ${guesses.length === 5 ? "guess" : "guesses"} left.`;
-    }
-    for (const letters of ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]) {
-      const row = node("div", "word-game-keyboard-row");
-      const addKey = (key, text) => {
-        const button = node("button", "word-game-key", text || key);
-        button.type = "button";
-        if (key === "BACKSPACE") button.setAttribute("aria-label", "Delete letter");
-        button.addEventListener("click", () => enterKey(key));
-        row.append(button);
-        if (/^[A-Z]$/.test(key)) keys.set(key, button);
-      };
-      if (letters === "ZXCVBNM") addKey("ENTER", "Enter");
-      for (const letter of letters) addKey(letter);
-      if (letters === "ZXCVBNM") addKey("BACKSPACE", "⌫");
-      keyboard.append(row);
-    }
-    puzzle.addEventListener("keydown", (event) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key === "Enter" && event.target.tagName === "BUTTON") return;
-      const key = event.key.toUpperCase();
-      if (/^[A-Z]$/.test(key) || key === "BACKSPACE" || key === "ENTER") {
-        event.preventDefault(); enterKey(key);
-      }
+      } else { status.textContent = `${6 - guesses.length} ${guesses.length === 5 ? "guess" : "guesses"} left. Tap the next row to continue.`; input.focus(); }
     });
     retry.addEventListener("click", () => {
-      guesses.length = 0; currentGuess = ""; keyboard.hidden = false; retry.hidden = true;
-      status.textContent = ""; draw(); updateKeyboard(); keys.get("Q").focus();
+      guesses.length = 0; currentGuess = ""; input.value = ""; form.hidden = false; retry.hidden = true;
+      status.textContent = ""; draw(); input.focus();
     });
     draw();
-    updateKeyboard();
     if (guesses.includes(answer)) queueMicrotask(() => { if (game.isConnected && dialog.open) showSurprise(); });
-    else if (guesses.length >= 6) { keyboard.hidden = true; retry.hidden = false; status.textContent = "Not quite this time — have another go!"; }
+    else if (guesses.length >= 6) { form.hidden = true; retry.hidden = false; status.textContent = "Not quite this time — have another go!"; }
     return game;
   }
 
@@ -1460,7 +1447,6 @@
       content.querySelector("h2").id = "dialog-title";
       content.append(makeDayElevenGame(entry));
       dialog.showModal();
-      content.querySelector(".word-game-grid").focus();
       return;
     }
     content.append(
