@@ -407,8 +407,8 @@
               let path = entry.media_path;
               if (day === 2) {
                 try {
-                  const result = await client.from("calendar_videos")
-                    .select("path").eq("day", day).order("position").limit(1);
+                  const result = await client.from("calendar_media")
+                    .select("path").eq("day", day).eq("kind", "video").order("position").limit(1);
                   if (!result.error && result.data?.length) path = result.data[0].path;
                 } catch { /* Fall back to the day’s original media path. */ }
               }
@@ -559,8 +559,8 @@
     return carousel;
   }
   async function getPhotoSlides(entry) {
-    const result = await client.from("calendar_photos")
-      .select("path,message,position").eq("day", entry.day).order("position");
+    const result = await client.from("calendar_media")
+      .select("path,message,position").eq("day", entry.day).eq("kind", "image").order("position");
     if (!result.error && result.data.length) return result.data;
 
     // Preserve existing calendars until the new table has been set up.
@@ -870,8 +870,8 @@
       const loading = node("p", "code-puzzle-status", "Loading your surprise…");
       reveal.append(loading);
       try {
-        const result = await client.from("calendar_photos")
-          .select("path,message,position").eq("day", 5).order("position");
+        const result = await client.from("calendar_media")
+          .select("path,message,position").eq("day", 5).eq("kind", "image").order("position");
         if (result.error) throw result.error;
         if (!game.isConnected || !dialog.open) return;
         loading.remove();
@@ -953,16 +953,11 @@
       const loading = node("p", "notice", "Loading your memories…");
       reveal.append(loading);
       try {
-        const [photos, videos] = await Promise.all([
-          client.from("calendar_photos").select("path,message,position").eq("day", 11).order("position"),
-          client.from("calendar_videos").select("path,message,position").eq("day", 11).order("position"),
-        ]);
-        if (photos.error || videos.error) throw photos.error || videos.error;
+        const result = await client.from("calendar_media")
+          .select("path,message,position,kind").eq("day", 11).order("position");
+        if (result.error) throw result.error;
         if (!game.isConnected || !dialog.open) return;
-        const slides = [
-          ...photos.data.map((slide) => ({ ...slide, kind: "image" })),
-          ...videos.data.map((slide) => ({ ...slide, kind: "video" })),
-        ].sort((a, b) => a.position - b.position);
+        const slides = result.data;
         if (!slides.length && entry.media_path) slides.push({ path: entry.media_path, message: entry.message, kind: entry.type === "video" ? "video" : "image" });
         loading.remove();
         if (!slides.length) {
@@ -1127,7 +1122,7 @@
       try {
         let path = entry.media_path;
         if (!path) {
-          const result = await client.from("calendar_photos").select("path").eq("day", 7).order("position").limit(1);
+          const result = await client.from("calendar_media").select("path").eq("day", 7).eq("kind", "image").order("position").limit(1);
           if (result.error) throw result.error;
           path = result.data?.[0]?.path;
         }
@@ -1284,8 +1279,8 @@
         let path = entry.media_path;
         let photos = null;
         try {
-          photos = await client.from("calendar_photos")
-            .select("path,message,position").eq("day", 10).order("position");
+          photos = await client.from("calendar_media")
+            .select("path,message,position").eq("day", 10).eq("kind", "image").order("position");
         } catch { /* Keep the existing image available if the caption lookup fails. */ }
         if (photos && !photos.error) {
           if (!path) path = photos.data?.[0]?.path;
@@ -1490,7 +1485,7 @@
         hasPhotoSlides = true;
       }
     } else if (day === 2 && entry.type === "video") {
-      const result = await client.from("calendar_videos").select("path,message,position").eq("day", day).order("position");
+      const result = await client.from("calendar_media").select("path,message,position").eq("day", day).eq("kind", "video").order("position");
       const slides = !result.error && result.data.length ? result.data : entry.media_path ? [{ path: entry.media_path, message: entry.message }] : [];
       if (slides.length) {
         const carousel = await videoCarousel(entry, slides);
