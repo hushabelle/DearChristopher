@@ -550,9 +550,14 @@ dialog::backdrop {
 .word-game-cell.correct { background: #3d805d; border-color: #3d805d; color: white; }
 .word-game-cell.present { background: #c99538; border-color: #c99538; color: white; }
 .word-game-cell.absent { background: #a49587; border-color: #a49587; color: white; }
-.word-game-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: text; font-size: 16px; }
-.word-game-row:focus-within .word-game-cell { border-color: #a86555; }
-.word-game-submit { display: block; margin: 12px auto 0; }
+.word-game-keyboard { display: grid; gap: 6px; margin: 14px auto; max-width: 480px; }
+.word-game-keyboard[hidden] { display: none; }
+.word-game-keyboard-row { display: flex; justify-content: center; gap: 4px; }
+.word-game-key { flex: 1 1 0; min-width: 0; min-height: 43px; padding: 0 2px; border: 0; border-radius: 6px; background: #e5d8c5; color: #542324; font: 700 clamp(.66rem, 2.6vw, .9rem) 'DM Sans', sans-serif; cursor: pointer; }
+.word-game-key.correct { background: #3d805d; color: white; }
+.word-game-key.present { background: #c99538; color: white; }
+.word-game-key.absent { background: #a49587; color: white; }
+.word-game-key:focus-visible, .word-game-grid:focus-visible { outline: 2px solid #a86555; outline-offset: 2px; }
 .word-game-retry { border: 0; border-radius: 30px; padding: 12px 20px; background: #28684c; color: white; font: 700 1rem 'DM Sans', sans-serif; cursor: pointer; }
 .word-game-status { color: #825650; font-size: .9rem; }
 .code-puzzle .memory-carousel-dot { width: 28px; height: 28px; }
