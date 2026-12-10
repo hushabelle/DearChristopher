@@ -653,6 +653,25 @@ dialog::backdrop {
   font-size: .8rem;
 }
 @media(max-width:700px) {
+  #surprise:has(.word-game-puzzle:not([hidden])) {
+    width: min(96vw, 520px);
+    max-height: 94vh;
+    max-height: 94dvh;
+    padding: 18px 14px 14px;
+  }
+  #surprise:has(.word-game-puzzle:not([hidden])) #dialog-content {
+    max-height: calc(94vh - 32px);
+    max-height: calc(94dvh - 32px);
+  }
+  #surprise:has(.word-game-puzzle:not([hidden])) .modal-tag { margin: 2px 0 5px; }
+  #surprise:has(.word-game-puzzle:not([hidden])) .modal-title { margin: 4px 34px 6px 0; font-size: 1.5rem; }
+  .word-game-instructions { margin: 6px 0; font-size: .8rem; line-height: 1.35; }
+  .word-game-grid { gap: 4px; margin: 8px 0; }
+  .word-game-row { grid-template-columns: repeat(5, min(10vw, 5dvh, 42px)); gap: 4px; }
+  .word-game-cell { font-size: 1rem; }
+  .word-game-keyboard { gap: 4px; margin: 8px auto; }
+  .word-game-key { min-height: clamp(36px, 5dvh, 43px); }
+  .word-game-status { margin: 5px 0 0; }
   #surprise:has(.word-search) {
     width: min(96vw, 520px);
     padding: 24px 12px 20px;
