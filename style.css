@@ -543,6 +543,17 @@ dialog::backdrop {
 .code-puzzle-status { color: #825650; font-size: .9rem; }
 .code-puzzle-success { color: #28684c; font-weight: 700; }
 .code-puzzle .memory-carousel-dots { flex-wrap: wrap; }
+.word-game-instructions { color: #825650; line-height: 1.5; }
+.word-game-grid { display: grid; gap: 6px; justify-content: center; margin: 18px 0; }
+.word-game-row { display: grid; grid-template-columns: repeat(5, min(12vw, 48px)); gap: 6px; }
+.word-game-cell { display: grid; place-items: center; aspect-ratio: 1; border: 2px solid #d8c8b2; border-radius: 7px; background: #fffaf0; color: #542324; font: 700 1.15rem 'DM Sans', sans-serif; }
+.word-game-cell.correct { background: #3d805d; border-color: #3d805d; color: white; }
+.word-game-cell.present { background: #c99538; border-color: #c99538; color: white; }
+.word-game-cell.absent { background: #a49587; border-color: #a49587; color: white; }
+.word-game-form label { display: block; font-weight: 700; }
+.word-game-input { margin-top: 7px; font-size: 16px; text-transform: uppercase; }
+.word-game-retry { border: 0; border-radius: 30px; padding: 12px 20px; background: #28684c; color: white; font: 700 1rem 'DM Sans', sans-serif; cursor: pointer; }
+.word-game-status { color: #825650; font-size: .9rem; }
 .code-puzzle .memory-carousel-dot { width: 28px; height: 28px; }
 .code-puzzle .memory-carousel-dot::after { inset: 9px; }
 .photo-puzzle { display: grid; justify-items: center; gap: 10px; }

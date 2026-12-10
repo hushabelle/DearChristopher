@@ -24,6 +24,7 @@
   const spotifyPreviews = new Map();
   const wordSearchFound = { organiser: new Map(), partner: new Map() };
   const dayFiveSolved = { organiser: false, partner: false };
+  const dayElevenGuesses = { organiser: [], partner: [] };
   const daySevenSolved = { organiser: false, partner: false };
   const dayTenScratched = { organiser: new Set(), partner: new Set() };
   let scratchPageScroll = null;
@@ -666,6 +667,90 @@
     selectSlide(0);
     return { element: carousel, start: () => loadSlide(index).then((url) => { if (url) playCurrent(index); }) };
   }
+  function mixedCarousel(entry, slides) {
+    const carousel = node("section", "memory-carousel");
+    const track = node("div", "memory-carousel-track");
+    track.tabIndex = 0;
+    track.setAttribute("aria-label", "Memories. Swipe or use the arrow keys to move between them.");
+    const caption = node("p", "modal-message memory-carousel-message");
+    const status = node("p", "memory-carousel-status");
+    status.setAttribute("aria-live", "polite");
+    const dots = node("div", "memory-carousel-dots");
+    const media = [], indicators = [], loads = new Map();
+    let index = 0;
+    function load(i) {
+      if (!loads.has(i)) {
+        const request = signed(slides[i].path).then((url) => {
+          media[i].src = url;
+          return url;
+        }).catch(() => {
+          loads.delete(i);
+          if (index === i) status.textContent = "Could not load this memory.";
+          return null;
+        });
+        loads.set(i, request);
+      }
+      return loads.get(i);
+    }
+    async function select(i) {
+      index = Math.max(0, Math.min(slides.length - 1, i));
+      const selected = index;
+      media.forEach((item, n) => { if (n !== index && item.tagName === "VIDEO") item.pause(); });
+      caption.textContent = slides[index].message || "";
+      status.textContent = `Memory ${index + 1} of ${slides.length}`;
+      indicators.forEach((dot, n) => {
+        dot.classList.toggle("active", n === index);
+        if (n === index) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+      const url = await load(selected);
+      const item = media[selected];
+      if (!url || !dialog.open || !item.isConnected || index !== selected || item.tagName !== "VIDEO") return;
+      try { await item.play(); }
+      catch (error) {
+        if (error.name !== "NotAllowedError" || !dialog.open || index !== selected) return;
+        item.muted = true;
+        try { await item.play(); } catch { /* The controls remain available. */ }
+      }
+      if (!dialog.open || index !== selected) item.pause();
+    }
+    function goTo(i) {
+      const target = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ left: track.children[target].offsetLeft - track.children[0].offsetLeft, behavior: "smooth" });
+      select(target);
+    }
+    slides.forEach((slide, i) => {
+      const frame = node("div", "memory-carousel-frame");
+      const item = node(slide.kind === "video" ? "video" : "img", "memory-carousel-image");
+      if (slide.kind === "video") {
+        item.classList.add("memory-carousel-video");
+        item.controls = true; item.loop = true; item.playsInline = true; item.preload = "none";
+        item.setAttribute("aria-label", `Memory ${i + 1}: video`);
+      } else {
+        item.alt = `Memory ${i + 1}`;
+        item.draggable = false;
+      }
+      item.addEventListener("error", () => { if (index === i) status.textContent = "Could not load this memory."; });
+      frame.append(item); track.append(frame); media.push(item);
+      const dot = node("button", "memory-carousel-dot");
+      dot.type = "button"; dot.setAttribute("aria-label", `Show memory ${i + 1}`);
+      dot.addEventListener("click", () => goTo(i)); dots.append(dot); indicators.push(dot);
+    });
+    track.addEventListener("scroll", () => {
+      if (!track.clientWidth) return;
+      const nearest = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
+      if (nearest !== index) select(nearest);
+    }, { passive: true });
+    track.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault(); goTo(index + (event.key === "ArrowRight" ? 1 : -1));
+      }
+    });
+    if (slides.length === 1) dots.hidden = true;
+    carousel.append(track, dots, status, caption);
+    return { element: carousel, start: () => select(0) };
+  }
+
   function makeWordSearch() {
     const game = node("section", "word-search");
     const instructions = node("p", "word-search-instructions", "Find the festive words. Drag across the letters, or tap the first and last letter.");
@@ -812,6 +897,111 @@
     if (dayFiveSolved[role]) queueMicrotask(() => { if (game.isConnected && dialog.open) showSurprise(); });
     return game;
   }
+  function scoreWordGuess(guess, answer) {
+    const result = Array(answer.length).fill("absent");
+    const remaining = {};
+    for (let i = 0; i < answer.length; i++) {
+      if (guess[i] === answer[i]) result[i] = "correct";
+      else remaining[answer[i]] = (remaining[answer[i]] || 0) + 1;
+    }
+    for (let i = 0; i < answer.length; i++) {
+      if (result[i] === "correct" || !remaining[guess[i]]) continue;
+      result[i] = "present";
+      remaining[guess[i]]--;
+    }
+    return result;
+  }
+
+  function makeDayElevenGame(entry) {
+    const answer = "HINGE";
+    const guesses = dayElevenGuesses[role];
+    const game = node("section", "word-game");
+    const puzzle = node("div", "word-game-puzzle");
+    const grid = node("div", "word-game-grid");
+    grid.setAttribute("aria-label", "Your guesses");
+    const form = node("form", "word-game-form");
+    const label = node("label", "", "Your five-letter guess");
+    const input = node("input", "word-game-input");
+    input.type = "text"; input.maxLength = 5; input.autocomplete = "off";
+    input.autocapitalize = "characters"; input.spellcheck = false;
+    input.placeholder = "Type a word";
+    label.append(input);
+    const submit = node("button", "action", "Guess");
+    submit.type = "submit";
+    const retry = node("button", "word-game-retry", "Try again");
+    retry.type = "button"; retry.hidden = true;
+    const status = node("p", "word-game-status");
+    status.setAttribute("role", "status");
+    const reveal = node("div", "word-game-reveal");
+    form.append(label, submit);
+    puzzle.append(node("p", "word-game-instructions", "Guess the five-letter word in six tries. Green means the right letter in the right place; gold means it belongs elsewhere."), grid, form, retry, status);
+    game.append(puzzle, reveal);
+    function draw() {
+      grid.replaceChildren();
+      for (let row = 0; row < 6; row++) {
+        const line = node("div", "word-game-row");
+        const word = guesses[row];
+        const scores = word ? scoreWordGuess(word, answer) : [];
+        for (let i = 0; i < 5; i++) {
+          const cell = node("span", `word-game-cell${word ? ` ${scores[i]}` : ""}`, word ? word[i] : "");
+          if (word) cell.setAttribute("aria-label", `${word[i]}: ${scores[i] === "correct" ? "correct place" : scores[i] === "present" ? "in the word, different place" : "not used in this position"}`);
+          line.append(cell);
+        }
+        grid.append(line);
+      }
+    }
+    async function showSurprise() {
+      puzzle.hidden = true;
+      reveal.replaceChildren(node("p", "code-puzzle-success", "You got it! ♡"));
+      const loading = node("p", "notice", "Loading your memories…");
+      reveal.append(loading);
+      try {
+        const [photos, videos] = await Promise.all([
+          client.from("calendar_photos").select("path,message,position").eq("day", 11).order("position"),
+          client.from("calendar_videos").select("path,message,position").eq("day", 11).order("position"),
+        ]);
+        if (photos.error || videos.error) throw photos.error || videos.error;
+        if (!game.isConnected || !dialog.open) return;
+        const slides = [
+          ...photos.data.map((slide) => ({ ...slide, kind: "image" })),
+          ...videos.data.map((slide) => ({ ...slide, kind: "video" })),
+        ].sort((a, b) => a.position - b.position);
+        if (!slides.length && entry.media_path) slides.push({ path: entry.media_path, message: entry.message, kind: entry.type === "video" ? "video" : "image" });
+        loading.remove();
+        if (!slides.length) {
+          reveal.append(node("p", "notice", "Your memories aren’t quite ready yet. Please try again later."));
+          return;
+        }
+        const carousel = mixedCarousel(entry, slides);
+        reveal.append(carousel.element);
+        carousel.start();
+      } catch {
+        if (game.isConnected && dialog.open) loading.textContent = "The memories couldn’t be loaded. Please close and try again.";
+      }
+    }
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const guess = input.value.trim().toUpperCase();
+      if (!/^[A-Z]{5}$/.test(guess)) { status.textContent = "Enter five letters for your guess."; return; }
+      guesses.push(guess);
+      input.value = "";
+      draw();
+      if (guess === answer) { showSurprise(); return; }
+      if (guesses.length >= 6) {
+        form.hidden = true; retry.hidden = false;
+        status.textContent = "Not quite this time — have another go!";
+      } else status.textContent = `${6 - guesses.length} ${guesses.length === 5 ? "guess" : "guesses"} left.`;
+    });
+    retry.addEventListener("click", () => {
+      guesses.length = 0; form.hidden = false; retry.hidden = true;
+      status.textContent = ""; draw(); input.focus();
+    });
+    draw();
+    if (guesses.includes(answer)) queueMicrotask(() => { if (game.isConnected && dialog.open) showSurprise(); });
+    else if (guesses.length >= 6) { form.hidden = true; retry.hidden = false; status.textContent = "Not quite this time — have another go!"; }
+    return game;
+  }
+
   function makePhotoPuzzle(entry) {
     const puzzle = node("section", "photo-puzzle");
     const decoration = node("div", "photo-puzzle-decoration");
@@ -1226,6 +1416,13 @@
       cards.loadImage();
       return;
     }
+    if (day === 11) {
+      content.append(node("p", "modal-tag", "December 11"), node("h2", "modal-title", "A little word game"));
+      content.querySelector("h2").id = "dialog-title";
+      content.append(makeDayElevenGame(entry));
+      dialog.showModal();
+      return;
+    }
     content.append(
       node("p", "modal-tag", `December ${day}`),
       node("h2", "modal-title", entry.title),
@@ -1608,6 +1805,7 @@
   $("preview-clear").addEventListener("click", () => {
     previewedDays.clear();
     dayFiveSolved.organiser = false;
+    dayElevenGuesses.organiser.length = 0;
     daySevenSolved.organiser = false;
     dayTenScratched.organiser.clear();
     clearPreviewPhotos();
