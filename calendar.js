@@ -1465,7 +1465,7 @@
       return;
     }
     if (day === 11) {
-      content.append(node("p", "modal-tag", "December 11"), node("h2", "modal-title", "A little word game"));
+      content.append(node("p", "modal-tag", "December 11"), node("h2", "modal-title", "Guess the word mou?"));
       content.querySelector("h2").id = "dialog-title";
       content.append(makeDayElevenGame(entry));
       dialog.showModal();
