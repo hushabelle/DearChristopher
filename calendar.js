@@ -25,6 +25,7 @@
   const wordSearchFound = { organiser: new Map(), partner: new Map() };
   const dayFiveSolved = { organiser: false, partner: false };
   const dayElevenGuesses = { organiser: [], partner: [] };
+  const dayTwelveProgress = { organiser: 0, partner: 0 };
   const daySevenSolved = { organiser: false, partner: false };
   const dayTenScratched = { organiser: new Set(), partner: new Set() };
   let scratchPageScroll = null;
@@ -335,7 +336,11 @@
           b.append(bow);
         }
       } else {
-        if (day === 5) {
+        if (day === 12) {
+          const label = node("span", "door-label");
+          label.append(node("span", "icon", "✧"), node("span", "", "Spot the original"));
+          b.append(label);
+        } else if (day === 5) {
           const label = node("span", "door-label");
           label.append(node("span", "icon", "✧"), node("span", "", "Crack the code"));
           b.append(label);
@@ -441,7 +446,7 @@
           );
           b.append(label);
         }
-        if (entry?.type === "image" && entry.media_path) {
+        if (day !== 12 && entry?.type === "image" && entry.media_path) {
           signed(entry.media_path)
             .then((url) => {
               b.style.backgroundImage = `url(${JSON.stringify(url)})`;
@@ -1050,6 +1055,95 @@
     return game;
   }
 
+  function makeDayTwelveGame(entry) {
+    const game = node("section", "photo-guess");
+    const panel = node("div", "photo-guess-panel");
+    const status = node("p", "photo-guess-status");
+    status.setAttribute("role", "status");
+    const reveal = node("div", "photo-guess-reveal");
+    game.append(panel, status, reveal);
+    let slides = [], selected = null, loading = false;
+
+    function showRound() {
+      const round = dayTwelveProgress[role];
+      selected = null;
+      panel.replaceChildren(); status.textContent = "";
+      if (round >= 2) {
+        reveal.replaceChildren(node("p", "code-puzzle-success", "You found them both! ♡"), node("p", "modal-message", entry.message || ""));
+        return;
+      }
+      const choices = slides.filter((slide) => Math.floor((slide.position - 1) / 4) === round);
+      panel.append(node("p", "photo-guess-instructions", `Round ${round + 1} of 2 · Which background is the original? Tap an option to look at it.`));
+      const options = node("div", "photo-guess-options");
+      const viewer = node("div", "photo-guess-viewer");
+      const photo = node("img", "photo-guess-image");
+      photo.alt = "";
+      const viewerStatus = node("p", "notice", "Choose a photo to take a look.");
+      viewerStatus.setAttribute("role", "status");
+      const choose = node("button", "action photo-guess-choose", "This is the original");
+      choose.type = "button"; choose.disabled = true;
+      const buttons = [];
+      choices.forEach((choice, index) => {
+        const label = String.fromCharCode(65 + index);
+        const button = node("button", "photo-guess-option", `Photo ${label}`);
+        button.type = "button";
+        button.setAttribute("aria-pressed", "false");
+        button.addEventListener("click", async () => {
+          selected = choice; choose.disabled = true;
+          buttons.forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+          button.classList.add("active"); button.setAttribute("aria-pressed", "true");
+          status.textContent = ""; photo.removeAttribute("src"); photo.hidden = true;
+          viewerStatus.textContent = "Loading photo…";
+          try {
+            const url = await signed(choice.path);
+            if (!game.isConnected || !dialog.open || selected !== choice) return;
+            photo.alt = `Photo ${label}`;
+            photo.onload = () => {
+              if (selected !== choice || !game.isConnected) return;
+              photo.hidden = false; viewerStatus.textContent = ""; choose.disabled = false;
+            };
+            photo.onerror = () => { if (selected === choice) viewerStatus.textContent = "Couldn’t load this photo. Tap it to try again."; };
+            photo.src = url;
+          } catch {
+            if (game.isConnected && selected === choice) viewerStatus.textContent = "Couldn’t load this photo. Tap it to try again.";
+          }
+        });
+        options.append(button); buttons.push(button);
+      });
+      choose.addEventListener("click", () => {
+        if (!selected) return;
+        if (!selected.is_original) { status.textContent = "Not quite! Have another look and try again. ♡"; return; }
+        dayTwelveProgress[role]++;
+        showRound();
+      });
+      photo.hidden = true;
+      viewer.append(photo, viewerStatus);
+      panel.append(options, viewer, choose);
+    }
+    return {
+      element: game,
+      async load() {
+        if (loading) return;
+        loading = true; status.textContent = "Getting your photos ready…";
+        try {
+          const result = await client.from("calendar_media")
+            .select("position,path,is_original").eq("day", 12).eq("kind", "image").order("position");
+          if (result.error) throw result.error;
+          if (!game.isConnected || !dialog.open) return;
+          slides = result.data.filter((item) => item.position >= 1 && item.position <= 8);
+          const ready = [0, 1].every((round) => {
+            const group = slides.filter((item) => Math.floor((item.position - 1) / 4) === round);
+            return group.length === 4 && group.filter((item) => item.is_original).length === 1;
+          });
+          if (!ready) { status.textContent = "The photos aren’t quite ready yet. Please try again later."; return; }
+          showRound();
+        } catch {
+          if (game.isConnected && dialog.open) status.textContent = "The photos couldn’t be loaded. Please close and try again.";
+        } finally { loading = false; }
+      },
+    };
+  }
+
   function makePhotoPuzzle(entry) {
     const puzzle = node("section", "photo-puzzle");
     const decoration = node("div", "photo-puzzle-decoration");
@@ -1472,6 +1566,15 @@
       content.querySelector(".word-game-grid").focus();
       return;
     }
+    if (day === 12) {
+      content.append(node("p", "modal-tag", "December 12"), node("h2", "modal-title", entry.title || "Can you spot the original?"));
+      content.querySelector("h2").id = "dialog-title";
+      const game = makeDayTwelveGame(entry);
+      content.append(game.element);
+      dialog.showModal();
+      game.load();
+      return;
+    }
     content.append(
       node("p", "modal-tag", `December ${day}`),
       node("h2", "modal-title", entry.title),
@@ -1855,6 +1958,7 @@
     previewedDays.clear();
     dayFiveSolved.organiser = false;
     dayElevenGuesses.organiser.length = 0;
+    dayTwelveProgress.organiser = 0;
     daySevenSolved.organiser = false;
     dayTenScratched.organiser.clear();
     clearPreviewPhotos();
