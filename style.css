@@ -570,6 +570,7 @@ dialog::backdrop {
 .photo-guess-image[hidden] { display: none; }
 .photo-guess-viewer .notice:empty { display: none; }
 .photo-guess-choose { margin-top: 12px; }
+.photo-guess-back { display: block; margin: 12px 0 0; padding: 4px 0; border: 0; background: transparent; color: #825650; text-decoration: underline; font: inherit; cursor: pointer; }
 .photo-guess-status { color: #825650; font-size: .9rem; }
 .code-puzzle .memory-carousel-dot { width: 28px; height: 28px; }
 .code-puzzle .memory-carousel-dot::after { inset: 9px; }

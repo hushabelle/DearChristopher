@@ -25,7 +25,10 @@
   const wordSearchFound = { organiser: new Map(), partner: new Map() };
   const dayFiveSolved = { organiser: false, partner: false };
   const dayElevenGuesses = { organiser: [], partner: [] };
-  const dayTwelveProgress = { organiser: 0, partner: 0 };
+  const dayTwelveProgress = {
+    organiser: { choices: [null, null], complete: false },
+    partner: { choices: [null, null], complete: false },
+  };
   const daySevenSolved = { organiser: false, partner: false };
   const dayTenScratched = { organiser: new Set(), partner: new Set() };
   let scratchPageScroll = null;
@@ -1062,13 +1065,13 @@
     status.setAttribute("role", "status");
     const reveal = node("div", "photo-guess-reveal");
     game.append(panel, status, reveal);
-    let slides = [], selected = null, loading = false;
+    let slides = [], selected = null, loading = false, round = 0;
+    const progress = dayTwelveProgress[role];
 
     function showRound() {
-      const round = dayTwelveProgress[role];
       selected = null;
       panel.replaceChildren(); status.textContent = "";
-      if (round >= 2) {
+      if (progress.complete) {
         reveal.replaceChildren(node("p", "code-puzzle-success", "You found them both! ♡"), node("p", "modal-message", entry.message || ""));
         return;
       }
@@ -1080,7 +1083,7 @@
       photo.alt = "";
       const viewerStatus = node("p", "notice", "Choose a photo to take a look.");
       viewerStatus.setAttribute("role", "status");
-      const choose = node("button", "action photo-guess-choose", "This is the original");
+      const choose = node("button", "action photo-guess-choose", round === 0 ? "Choose this & continue" : "Check both answers");
       choose.type = "button"; choose.disabled = true;
       const buttons = [];
       choices.forEach((choice, index) => {
@@ -1096,10 +1099,10 @@
           viewerStatus.textContent = "Loading photo…";
           try {
             const url = await signed(choice.path);
-            if (!game.isConnected || !dialog.open || selected !== choice) return;
+            if (!game.isConnected || !dialog.open || selected !== choice || !panel.contains(viewer)) return;
             photo.alt = `Photo ${label}`;
             photo.onload = () => {
-              if (selected !== choice || !game.isConnected) return;
+              if (selected !== choice || !game.isConnected || !panel.contains(viewer)) return;
               photo.hidden = false; viewerStatus.textContent = ""; choose.disabled = false;
             };
             photo.onerror = () => { if (selected === choice) viewerStatus.textContent = "Couldn’t load this photo. Tap it to try again."; };
@@ -1112,13 +1115,21 @@
       });
       choose.addEventListener("click", () => {
         if (!selected) return;
-        if (!selected.is_original) { status.textContent = "Not quite! Have another look and try again. ♡"; return; }
-        dayTwelveProgress[role]++;
-        showRound();
+        progress.choices[round] = selected.position;
+        if (round === 0) { round = 1; showRound(); return; }
+        const bothCorrect = progress.choices.every((position) => slides.some((slide) => slide.position === position && slide.is_original));
+        if (!bothCorrect) { status.textContent = "Not quite! At least one choice isn’t the original. You can change either answer and try again. ♡"; return; }
+        progress.complete = true; showRound();
       });
       photo.hidden = true;
       viewer.append(photo, viewerStatus);
       panel.append(options, viewer, choose);
+      if (round === 1) {
+        const back = node("button", "photo-guess-back", "Change first choice");
+        back.type = "button";
+        back.addEventListener("click", () => { round = 0; showRound(); });
+        panel.append(back);
+      }
     }
     return {
       element: game,
@@ -1958,7 +1969,7 @@
     previewedDays.clear();
     dayFiveSolved.organiser = false;
     dayElevenGuesses.organiser.length = 0;
-    dayTwelveProgress.organiser = 0;
+    dayTwelveProgress.organiser = { choices: [null, null], complete: false };
     daySevenSolved.organiser = false;
     dayTenScratched.organiser.clear();
     clearPreviewPhotos();
