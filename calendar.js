@@ -1515,7 +1515,7 @@
   function openBirthdayCrossword() {
     if (doorOpening || dialog.open) return;
     sparkleDoor($("birthday-door"));
-    const title = node("h2", "modal-title", "Happy birthday baby bunny! 🐰");
+    const title = node("h2", "modal-title", "Happy 25th birthday baby bunny! 🐰");
     title.id = "dialog-title";
     const puzzle = birthdayCrossword.makePuzzle({
       node,
