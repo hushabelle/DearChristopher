@@ -30,6 +30,7 @@
     partner: { choices: [null, null], complete: false },
   };
   const birthdayProgress = { organiser: {}, partner: {} };
+  const adventRatingSeen = new Set();
   const daySevenSolved = { organiser: false, partner: false };
   const dayTenScratched = { organiser: new Set(), partner: new Set() };
   let scratchPageScroll = null;
@@ -285,6 +286,7 @@
     days = d.data;
     opens = o.data;
     render();
+    if (role === "organiser") showPartnerRating();
   }
   function render() {
     $("app-notice").textContent = "";
@@ -1512,6 +1514,113 @@
     };
   }
 
+  function makeAdventRating(onSend, onSkip) {
+    const form = node("form", "advent-rating");
+    const stars = node("fieldset", "advent-stars");
+    stars.setAttribute("aria-label", "Rate the calendar out of five stars");
+    const actions = node("div", "advent-rating-actions");
+    const submit = node("button", "action", "Send rating");
+    submit.type = "submit";
+    submit.disabled = true;
+    const skip = node("button", "text-button", "Skip");
+    skip.type = "button";
+    const status = node("p", "advent-rating-status");
+    status.setAttribute("role", "status");
+    let selected = 0;
+    const labels = [];
+    const inputs = [];
+    for (let value = 1; value <= 5; value++) {
+      const label = node("label", "advent-star");
+      const input = node("input");
+      input.type = "radio";
+      input.name = "advent-rating";
+      input.value = value;
+      input.setAttribute("aria-label", `${value} out of 5 stars`);
+      const star = node("span", "", "★");
+      star.setAttribute("aria-hidden", "true");
+      input.addEventListener("change", () => {
+        selected = value;
+        labels.forEach((item, index) => item.classList.toggle("filled", index < selected));
+        submit.disabled = false;
+        status.textContent = "";
+      });
+      label.append(input, star);
+      stars.append(label);
+      labels.push(label);
+      inputs.push(input);
+    }
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      submit.disabled = true;
+      skip.disabled = true;
+      inputs.forEach((input) => { input.disabled = true; });
+      status.textContent = "Sending your rating…";
+      try {
+        await onSend(selected);
+      } catch {
+        status.textContent = "Couldn’t send your rating. Try again or skip.";
+        submit.disabled = false;
+        skip.disabled = false;
+        inputs.forEach((input) => { input.disabled = false; });
+      }
+    });
+    skip.addEventListener("click", onSkip);
+    actions.append(submit, skip);
+    form.append(stars, actions, status);
+    return form;
+  }
+
+  const adventRatingPath = (accountId) => `uploads/${accountId}/13/advent-rating.json`;
+  async function loadAdventRating(accountId) {
+    try {
+      const result = await client.storage.from("calendar-media").download(adventRatingPath(accountId));
+      if (result.error) return null;
+      const { stars } = JSON.parse(await result.data.text());
+      return Number.isInteger(stars) && stars >= 1 && stars <= 5 ? stars : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function showPartnerRating() {
+    const display = $("partner-rating");
+    const opener = opens.find((door) => door.day === 13);
+    display.hidden = true;
+    if (!opener) return;
+    const stars = await loadAdventRating(opener.opened_by);
+    if (role !== "organiser" || stars === null) return;
+    display.textContent = `${CALENDAR_CONFIG.recipient}’s calendar rating: ${stars}/5 stars`;
+    display.hidden = false;
+  }
+
+  function askForAdventRating(accountId, remember) {
+    return new Promise((resolve) => {
+      const onClose = () => finish(false);
+      function finish(proceed) {
+        dialog.removeEventListener("close", onClose);
+        remember();
+        resolve(proceed);
+      }
+      const form = makeAdventRating(async (stars) => {
+        if (accountId) {
+          const data = new Blob([JSON.stringify({ stars })], { type: "application/json" });
+          const result = await client.storage.from("calendar-media")
+            .upload(adventRatingPath(accountId), data, { upsert: false });
+          if (result.error && await loadAdventRating(accountId) === null) throw result.error;
+        }
+        if (form.isConnected && dialog.open) finish(true);
+      }, () => finish(true));
+      const title = node("h2", "modal-title", "Are you enjoying your advent calendar?");
+      title.id = "dialog-title";
+      title.tabIndex = -1;
+      content.replaceChildren(title, form);
+      dialog.addEventListener("close", onClose, { once: true });
+      dialog.showModal();
+      title.focus();
+    });
+  }
+
   function openBirthdayCrossword() {
     if (doorOpening || dialog.open) return;
     sparkleDoor($("birthday-door"));
@@ -1557,11 +1666,12 @@
       return;
     }
     const shouldRevealBirthday = day === 13 && !$("birthday-door");
+    const hadOpenedDay = opens.some((x) => x.day === day);
     if (role === "organiser") {
       previewedDays.add(day);
       render();
     }
-    if (role === "partner" && !opens.some((x) => x.day === day)) {
+    if (role === "partner" && !hadOpenedDay) {
       const r = await client
         .from("calendar_opens")
         .insert({ day, opened_by: user.id });
@@ -1575,6 +1685,34 @@
     if (birthdayDoor) {
       await birthdayCrossword.revealDoor(birthdayDoor, sparkleDoor);
       if (!birthdayDoor.isConnected) return;
+    }
+    let ratingShown = false;
+    if (day === 13) {
+      const preview = role === "organiser";
+      const accountId = preview ? null : user.id;
+      const key = preview ? "organiser" : `advent-rating-13:${accountId}:${entry.unlock_at}`;
+      let alreadyAsked = adventRatingSeen.has(key);
+      try {
+        if (!preview && localStorage.getItem(key)) alreadyAsked = true;
+      } catch {
+        // The in-memory prompt state still works when storage is blocked.
+      }
+      if (!alreadyAsked && !preview && hadOpenedDay) {
+        alreadyAsked = await loadAdventRating(accountId) !== null;
+      }
+      if (!alreadyAsked) {
+        const proceed = await askForAdventRating(accountId, () => {
+          adventRatingSeen.add(key);
+          try {
+            if (!preview) localStorage.setItem(key, "seen");
+          } catch {
+            // In-memory state covers the current session.
+          }
+        });
+        if (!proceed) return;
+        ratingShown = true;
+        content.replaceChildren();
+      }
     }
     if (day === 3) {
       content.append(node("p", "modal-tag", "December 3"), node("h2", "modal-title", "A little word search"));
@@ -1922,7 +2060,14 @@
       });
       content.append(form);
     }
-    dialog.showModal();
+    if (ratingShown && !dialog.open) return;
+    if (!dialog.open) dialog.showModal();
+    if (ratingShown) {
+      const title = $("dialog-title");
+      title.tabIndex = -1;
+      title.focus();
+      content.scrollTop = 0;
+    }
     if (videoCarouselStart) videoCarouselStart();
     if (spotifyPlayerSetup) spotifyPlayerSetup();
     if (songSwapStart) songSwapStart();
@@ -2012,6 +2157,7 @@
     dayElevenGuesses.organiser.length = 0;
     dayTwelveProgress.organiser = { choices: [null, null], complete: false };
     birthdayProgress.organiser = {};
+    adventRatingSeen.delete("organiser");
     daySevenSolved.organiser = false;
     dayTenScratched.organiser.clear();
     clearPreviewPhotos();

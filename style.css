@@ -299,6 +299,54 @@ body.scratch-dialog-open {
   font: 700 .73rem 'DM Sans', sans-serif;
 }
 .birthday-door-status:empty, .birthday-crossword-status:empty { display: none; }
+#surprise:has(.advent-rating) {
+  width: min(94vw, 460px);
+  padding: 24px 18px;
+}
+#surprise:has(.advent-rating) .modal-title {
+  margin-right: 32px;
+  font-size: clamp(1.45rem, 4.8vw, 2rem);
+}
+.advent-stars {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  width: min(100%, 270px);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.advent-stars .advent-star {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin: 0;
+  border-radius: 8px;
+  background: #f2e6d2;
+  color: #7b644b;
+  font-size: 1.65rem;
+}
+.advent-star input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.advent-star:focus-within { outline: 2px solid var(--wine); }
+.advent-star.filled { background: #ffedb2; color: #8b4d09; }
+.advent-rating-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+.advent-rating-actions button { margin: 0; }
+.advent-rating-status { margin: 8px 0 0; font-size: .9rem; }
+.advent-rating-status:empty { display: none; }
 .birthday-crossword-heading {
   margin: 16px 0 6px;
   font: 700 1.25rem 'Playfair Display', Georgia, serif;

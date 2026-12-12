@@ -6,14 +6,14 @@
     <meta name="theme-color" content="#731d2b" />
     <title>Christopher's advent calendar</title>
     <!-- Update these version numbers whenever the corresponding files change. -->
-    <link rel="stylesheet" href="style.css?v=20261212-6" />
+    <link rel="stylesheet" href="style.css?v=20261212-8" />
     <script
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"
       defer
     ></script>
     <script src="config.js?v=20261130-1" defer></script>
     <script src="birthday-crossword.js?v=20261212-6" defer></script>
-    <script src="calendar.js?v=20261212-7" defer></script>
+    <script src="calendar.js?v=20261212-8" defer></script>
   </head>
   <body>
     <main class="page">
@@ -55,6 +55,7 @@
         <section id="preview-controls" class="preview-controls" aria-label="Organiser preview" hidden>
           <p><strong>Organiser preview:</strong> Opening a door here only changes your preview.</p>
           <p id="real-progress" class="real-progress"></p>
+          <p id="partner-rating" hidden></p>
           <div class="preview-actions">
             <label for="preview-date">Pretend today is</label>
             <input id="preview-date" type="date" />
