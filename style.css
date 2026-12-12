@@ -252,6 +252,125 @@ body.scratch-dialog-open {
   background-image: radial-gradient(#fff9e9 1.5px,transparent 2px);
   background-size: 18px 18px;
 }
+.door.gift-gold:not(.opened) {
+  color: #6b371d;
+  background-color: #dfb957;
+  background-image:
+    linear-gradient(90deg, transparent 45%, #fff0b3 45% 46%, #9b2f3d 46% 51%, #fff0b3 51% 52%, transparent 52%),
+    linear-gradient(0deg, transparent 43%, #fff0b3 43% 44%, #9b2f3d 44% 49%, #fff0b3 49% 50%, transparent 50%),
+    repeating-linear-gradient(125deg, #efce76 0%, #e7bd59 20%, #fff1b9 43%, #d5a344 65%, #efce76 100%);
+}
+.door.gift-gold:not(.opened):before { border-color: #fff5cf; }
+.door.gift-gold:not(.opened) .number { text-shadow: 0 1px #fff1b9; }
+.birthday-door {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding: 8px;
+  text-align: center;
+  animation: surprise-entrance 300ms ease-out;
+}
+.birthday-door .gift-bow { left: 48.5%; top: 47%; }
+.birthday-door.is-revealing {
+  z-index: 3;
+  animation: birthday-door-pop 1.3s cubic-bezier(.2, .75, .35, 1) both;
+}
+@keyframes birthday-door-pop {
+  0% { opacity: 0; transform: scale(.55) rotate(-8deg); }
+  24% {
+    opacity: 1;
+    transform: scale(1.16) rotate(3deg);
+    box-shadow: 0 0 0 4px #ffe396, 0 0 40px 10px #edb737aa;
+  }
+  48% {
+    transform: scale(.98);
+    box-shadow: 0 0 0 2px #ffe396, 0 0 24px 5px #edb73799;
+  }
+  68% { transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.birthday-door-label {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  padding: 4px 7px;
+  border-radius: 20px;
+  background: #fff3cf;
+  font: 700 .73rem 'DM Sans', sans-serif;
+}
+.birthday-door-status:empty, .birthday-crossword-status:empty { display: none; }
+.birthday-crossword-heading {
+  margin: 16px 0 6px;
+  font: 700 1.25rem 'Playfair Display', Georgia, serif;
+}
+.birthday-current-clue {
+  margin: 0 0 10px;
+  padding: 8px 11px;
+  border-left: 3px solid #b8822d;
+  background: #f6ebcd;
+  line-height: 1.4;
+  font-size: .9rem;
+}
+.birthday-crossword-grid {
+  display: grid;
+  width: min(100%, 330px);
+  margin: 0 auto;
+  grid-template-columns: repeat(var(--crossword-columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--crossword-rows), 1fr);
+  gap: 2px;
+}
+.birthday-crossword-cell {
+  position: relative;
+  aspect-ratio: 1;
+  background: #fffdf6;
+  border: 1px solid #c7ae88;
+  border-radius: 3px;
+}
+.birthday-crossword-cell.active { background: #ffedb2; border-color: #ad8136; }
+.birthday-crossword-cell:focus-within { outline: 2px solid #8c5624; z-index: 1; }
+.birthday-crossword-cell input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  outline: none;
+  background: transparent;
+  color: #582c26;
+  text-align: center;
+  font: 700 16px/1 'DM Sans', sans-serif;
+}
+.birthday-cell-number {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  pointer-events: none;
+  color: #745031;
+  font: 700 .55rem/1 'DM Sans', sans-serif;
+}
+.birthday-crossword-clues {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 8px 16px;
+  margin: 12px 0 0;
+}
+.birthday-clue-group h4 { margin: 4px 0; }
+.birthday-clue {
+  display: block;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #633135;
+  text-align: left;
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+.birthday-clue[aria-pressed="true"] { background: #f6ebcd; }
+.birthday-clue:focus-visible { outline: 2px solid #8c5624; }
 .door.available {
   box-shadow: 0 0 0 3px #f3c75a,0 0 18px #e2b444aa;
 }
@@ -665,6 +784,28 @@ dialog::backdrop {
   font-size: .8rem;
 }
 @media(max-width:700px) {
+  #surprise:has(.birthday-surprise) {
+    width: min(96vw, 520px);
+    max-height: 94vh;
+    max-height: 94dvh;
+    padding: 18px 14px 14px;
+  }
+  #surprise:has(.birthday-surprise) #dialog-content {
+    max-height: calc(94vh - 32px);
+    max-height: calc(94dvh - 32px);
+    scroll-padding-top: 76px;
+  }
+  #surprise:has(.birthday-surprise) .modal-title {
+    margin: 4px 36px 8px 0;
+    font-size: 1.5rem;
+  }
+  .birthday-current-clue {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+  .birthday-crossword-grid { width: min(100%, 252px); }
+  .birthday-clue { min-height: 44px; }
   #surprise:has(.word-game-puzzle:not([hidden])) {
     width: min(96vw, 520px);
     max-height: 94vh;

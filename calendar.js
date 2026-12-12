@@ -29,6 +29,7 @@
     organiser: { choices: [null, null], complete: false },
     partner: { choices: [null, null], complete: false },
   };
+  const birthdayProgress = { organiser: {}, partner: {} };
   const daySevenSolved = { organiser: false, partner: false };
   const dayTenScratched = { organiser: new Set(), partner: new Set() };
   let scratchPageScroll = null;
@@ -302,6 +303,8 @@
         ? `Previewing ${new Date(`${previewDate}T12:00:00Z`).toLocaleDateString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "long", year: "numeric" })}. Future doors are locked in this preview.`
         : "Using the real date. You can still preview any door; choose a pretend date to test locked doors.";
     }
+    const calendar = $("calendar");
+    let birthdayUnlocked = false;
     for (let day = 1; day <= 25; day++) {
       const entry = days.find((x) => x.day === day),
         available =
@@ -313,9 +316,11 @@
           ? previewedDays.has(day) && (!previewDate || available)
           : opens.some((x) => x.day === day));
       const signature = JSON.stringify([role, available, opened, entry]);
-      const existing = $("calendar").children[day - 1];
+      if (day === 13) birthdayUnlocked = opened;
+      const existing = calendar.querySelector(`[data-day="${day}"]`);
       if (existing?.dataset.signature === signature) continue;
       const b = node("button", "door");
+      b.dataset.day = day;
       b.dataset.signature = signature;
       b.type = "button";
       b.classList.add(wrappingOverrides[day] || wrappingStyles[(day - 1) % wrappingStyles.length]);
@@ -470,7 +475,14 @@
         }
       });
       if (existing) existing.replaceWith(b);
-      else $("calendar").append(b);
+      else calendar.append(b);
+    }
+    const birthdayDoor = $("birthday-door");
+    if (birthdayUnlocked && !birthdayDoor) {
+      const door = birthdayCrossword.makeDoor(node, openBirthdayCrossword);
+      calendar.querySelector('[data-day="13"]').after(door);
+    } else if (!birthdayUnlocked && birthdayDoor) {
+      birthdayDoor.remove();
     }
   }
   async function signed(path) {
@@ -1500,6 +1512,29 @@
     };
   }
 
+  function openBirthdayCrossword() {
+    if (doorOpening || dialog.open) return;
+    sparkleDoor($("birthday-door"));
+    const title = node("h2", "modal-title", "Happy birthday baby bunny! 🐰");
+    title.id = "dialog-title";
+    const puzzle = birthdayCrossword.makePuzzle({
+      node,
+      state: birthdayProgress[role],
+      async load() {
+        const url = await signed("surprises/13/birthday-crossword.json");
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("Could not load the birthday crossword");
+        return response.json();
+      },
+      onSolved() {
+        if (dialog.open) $("fireworks").classList.add("is-playing");
+      },
+    });
+    content.replaceChildren(title, puzzle.element);
+    dialog.showModal();
+    puzzle.start();
+  }
+
   async function openDay(day, entry, available) {
     content.replaceChildren();
     let videoToPlay = null;
@@ -1521,6 +1556,7 @@
       dialog.showModal();
       return;
     }
+    const shouldRevealBirthday = day === 13 && !$("birthday-door");
     if (role === "organiser") {
       previewedDays.add(day);
       render();
@@ -1534,6 +1570,11 @@
         return;
       }
       await refresh();
+    }
+    const birthdayDoor = shouldRevealBirthday ? $("birthday-door") : null;
+    if (birthdayDoor) {
+      await birthdayCrossword.revealDoor(birthdayDoor, sparkleDoor);
+      if (!birthdayDoor.isConnected) return;
     }
     if (day === 3) {
       content.append(node("p", "modal-tag", "December 3"), node("h2", "modal-title", "A little word search"));
@@ -1970,6 +2011,7 @@
     dayFiveSolved.organiser = false;
     dayElevenGuesses.organiser.length = 0;
     dayTwelveProgress.organiser = { choices: [null, null], complete: false };
+    birthdayProgress.organiser = {};
     daySevenSolved.organiser = false;
     dayTenScratched.organiser.clear();
     clearPreviewPhotos();
