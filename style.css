@@ -272,6 +272,29 @@ body.scratch-dialog-open {
   text-align: center;
   animation: surprise-entrance 300ms ease-out;
 }
+.birthday-door.gift-gold:not(.opened) {
+  background-image: repeating-linear-gradient(125deg, #efce76 0%, #e7bd59 20%, #fff1b9 43%, #d5a344 65%, #efce76 100%);
+}
+.birthday-ribbon {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.birthday-ribbon-vertical {
+  top: 0;
+  bottom: 0;
+  left: 45%;
+  width: 7%;
+  background: linear-gradient(to right, #fff0b3 0 14.2857%, #9b2f3d 14.2857% 85.7143%, #fff0b3 85.7143% 100%);
+}
+.birthday-ribbon-horizontal {
+  left: 0;
+  right: 0;
+  bottom: 43%;
+  height: 7%;
+  background: linear-gradient(to top, #fff0b3 0 14.2857%, #9b2f3d 14.2857% 85.7143%, #fff0b3 85.7143% 100%);
+}
 .birthday-door .gift-bow { left: 48.5%; top: 47%; }
 .birthday-door.is-revealing {
   z-index: 3;

@@ -176,10 +176,14 @@ const birthdayCrossword = (() => {
     door.id = "birthday-door";
     door.setAttribute("aria-label", "Open your birthday crossword");
     const label = node("span", "birthday-door-label", "Birthday");
+    const verticalRibbon = node("span", "birthday-ribbon birthday-ribbon-vertical");
+    const horizontalRibbon = node("span", "birthday-ribbon birthday-ribbon-horizontal");
+    verticalRibbon.setAttribute("aria-hidden", "true");
+    horizontalRibbon.setAttribute("aria-hidden", "true");
     const bow = node("span", "gift-bow");
     bow.setAttribute("aria-hidden", "true");
     bow.append(node("span", "gift-bow-knot"));
-    door.append(bow, label);
+    door.append(verticalRibbon, horizontalRibbon, bow, label);
     door.addEventListener("click", onOpen);
     return door;
   }
