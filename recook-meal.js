@@ -187,11 +187,25 @@ const recookMeal = (() => {
       stage.append(feedback, station, tray);
       panel.append(roundLabel);
       if (recipe.photoUrl) {
+        const hint = node("button", "recook-hint", "Click here if you’re lame and need some hints 🤭");
+        hint.type = "button";
+        hint.setAttribute("aria-expanded", "false");
         const photo = node("img", "recook-photo");
-        photo.src = recipe.photoUrl;
+        photo.hidden = true;
         photo.alt = recipe.photoAlt || "Photo clue for the dish";
-        photo.addEventListener("error", () => photo.replaceWith(node("p", "notice", "The photo couldn’t load.")));
-        panel.append(photo);
+        photo.addEventListener("error", () => {
+          photo.hidden = true;
+          hint.disabled = true;
+          hint.textContent = "The hint photo couldn’t load";
+        });
+        hint.addEventListener("click", () => {
+          const show = photo.hidden;
+          if (show && !photo.src) photo.src = recipe.photoUrl;
+          photo.hidden = !show;
+          hint.setAttribute("aria-expanded", String(show));
+          hint.textContent = show ? "Hide the hint 🙈" : "Click here if you’re lame and need some hints 🤭";
+        });
+        panel.append(hint, photo);
       }
       panel.append(guide, stage, cook);
       game.append(panel);

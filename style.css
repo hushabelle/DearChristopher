@@ -379,6 +379,19 @@ body.scratch-dialog-open {
   border-radius: 12px;
   background: #eee2cb;
 }
+.recook-photo[hidden] { display: none; }
+.recook-hint {
+  margin: 2px 0 10px;
+  padding: 8px 12px;
+  border: 1px solid #c8a889;
+  border-radius: 10px;
+  background: #fff7e8;
+  color: #653b32;
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+.recook-hint:focus-visible { outline: 2px solid #8d5e48; outline-offset: 2px; }
 .recook-guide { margin: 8px 0; font-size: .9rem; line-height: 1.4; }
 .recook-stage {
   position: relative;
