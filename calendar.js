@@ -637,6 +637,10 @@
           );
           b.append(label);
         }
+        if (day === 14 && entry?.type === "image") {
+          b.append(node("span", "day-14-image-title", "Better together"));
+          b.setAttribute("aria-label", "December 14: opened, Better together");
+        }
         if (day !== 12 && entry?.type === "image" && entry.media_path) {
           signed(entry.media_path)
             .then((url) => {
