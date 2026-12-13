@@ -478,18 +478,36 @@ body.scratch-dialog-open {
 .door.has-image .door-label {
   display: none;
 }
+.door.day-13-key-tile {
+  background: #242752;
+}
+.door.day-13-key-tile.day-13-key-ready {
+  background: linear-gradient(155deg, #326c59, #194639);
+}
+.door.day-13-key-tile .number {
+  top: 10px;
+  left: 10px;
+  font-size: clamp(1.25rem, 4vw, 1.85rem);
+}
 .day-13-lock-label {
   position: absolute;
-  inset: 30px 5px 8px;
+  inset: 26px 5px 8px;
   z-index: 2;
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 3px;
+  gap: 5px;
   color: #fff6d0;
   font: 700 .82rem 'DM Sans', sans-serif;
 }
-.day-13-lock-icon { font-size: clamp(1.2rem, 4vw, 1.85rem); line-height: 1; }
+.day-13-lock-icon { font-size: clamp(1.85rem, 5.5vw, 2.7rem); line-height: 1; }
+.day-13-lock-caption {
+  padding: 3px 7px;
+  border-radius: 12px;
+  background: #15183a;
+  white-space: nowrap;
+}
+.day-13-key-ready .day-13-lock-caption { background: #fff0b3; color: #4c321a; }
 .day-13-key-ready .day-13-lock-icon { animation: surprise-entrance 400ms ease-out; }
 footer {
   text-align: center;
@@ -1378,19 +1396,21 @@ dialog[open]::backdrop {
   font-size: .85rem;
 }
 .day-13-key-control {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px 14px;
+  gap: 4px 12px;
   margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid #e5d29e;
+  padding: 10px 12px;
+  border: 1px solid #d8bd78;
+  border-radius: 12px;
+  background: #fffaf0;
 }
 .day-13-key-control > span { font-weight: 700; }
 .day-13-key-switch {
   position: relative;
   min-width: 72px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 8px 4px 29px;
   border: 0;
   border-radius: 20px;
@@ -1402,7 +1422,7 @@ dialog[open]::backdrop {
 .day-13-key-switch::before {
   content: '';
   position: absolute;
-  top: 8px;
+  top: 12px;
   left: 8px;
   width: 20px;
   height: 20px;
@@ -1416,7 +1436,7 @@ dialog[open]::backdrop {
 }
 .day-13-key-switch[aria-checked="true"]::before { left: auto; right: 8px; }
 .day-13-key-switch:disabled { opacity: .65; cursor: default; }
-.day-13-key-control p { font-size: .85rem; }
+.day-13-key-control p { grid-column: 1 / -1; font-size: .85rem; }
 
 .camera-button {
   margin: 18px 10px 0 0;

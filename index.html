@@ -6,14 +6,14 @@
     <meta name="theme-color" content="#731d2b" />
     <title>Christopher's advent calendar</title>
     <!-- Update these version numbers whenever the corresponding files change. -->
-    <link rel="stylesheet" href="style.css?v=20261213-1" />
+    <link rel="stylesheet" href="style.css?v=20261213-2" />
     <script
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"
       defer
     ></script>
     <script src="config.js?v=20261130-1" defer></script>
     <script src="birthday-crossword.js?v=20261212-6" defer></script>
-    <script src="calendar.js?v=20261213-1" defer></script>
+    <script src="calendar.js?v=20261213-2" defer></script>
   </head>
   <body>
     <main class="page">
@@ -56,6 +56,11 @@
           <p><strong>Organiser preview:</strong> Opening a door here only changes your preview.</p>
           <p id="real-progress" class="real-progress"></p>
           <p id="partner-rating" hidden></p>
+          <div class="day-13-key-control">
+            <span id="day-13-key-label">Unlock Day 13 for Chris</span>
+            <button id="toggle-day-13-key" class="day-13-key-switch" type="button" role="switch" aria-labelledby="day-13-key-label" aria-describedby="day-13-key-status" aria-checked="false" disabled><span aria-hidden="true">Off</span></button>
+            <p id="day-13-key-status" role="status">Checking the lock…</p>
+          </div>
           <div class="preview-actions">
             <label for="preview-date">Pretend today is</label>
             <input id="preview-date" type="date" />
@@ -64,11 +69,6 @@
             <button id="preview-clear" type="button">Clear previews</button>
           </div>
           <p id="preview-status" class="preview-status" role="status"></p>
-          <div class="day-13-key-control">
-            <span>🗝️ Day 13 key</span>
-            <button id="toggle-day-13-key" class="day-13-key-switch" type="button" role="switch" aria-label="Day 13 key" aria-checked="false" disabled><span aria-hidden="true">Off</span></button>
-            <p id="day-13-key-status" role="status">Checking the lock…</p>
-          </div>
         </section>
         <div class="intro">
           <div>

@@ -336,9 +336,9 @@
     button.setAttribute("aria-checked", String(keyOn));
     button.querySelector("span").textContent = keyOn ? "On" : "Off";
     const messages = {
-      before_date: "The switch is available on 13 December.",
-      locked: "Day 13 is locked.",
-      key: "Christopher can open day 13 while the key is on.",
+      before_date: "Available from 13 December.",
+      locked: "Chris sees a padlock on day 13.",
+      key: "Chris has the key while this is on.",
       unavailable: "The key controls are unavailable. Check the day 13 setup.",
     };
     $("day-13-key-status").textContent = changingDayThirteenKey
@@ -368,10 +368,10 @@
     const keyWaiting = dialog.open && content.querySelector(".day-13-waiting");
     if (keyWaiting) {
       const keyOn = dayThirteenKeyStatus === "key";
-      keyWaiting.querySelector("h2").textContent = keyOn ? "Your key is here! 🗝️" : "This one needs a key 🔒";
+      keyWaiting.querySelector("h2").textContent = keyOn ? "Your Day 13 key is here! 🗝️" : "Day 13 is locked 🔒";
       keyWaiting.querySelector("p").textContent = keyOn
         ? "Tap the key on door 13 to open it."
-        : "Let’s open this one together when we’re on a call ♡";
+        : "I’ll send you the key when we’re on a call so we can open it together ♡";
       keyWaiting.querySelector("button").hidden = !keyOn;
     }
     let birthdayUnlocked = false;
@@ -407,10 +407,11 @@
       );
       b.append(node("span", "number", String(day)));
       if (needsKey || hasKey) {
+        b.classList.add("day-13-key-tile");
         const label = node("span", "day-13-lock-label");
         const icon = node("span", "day-13-lock-icon", needsKey ? "🔒" : "🗝️");
         icon.setAttribute("aria-hidden", "true");
-        label.append(icon, node("span", "", needsKey ? "Locked" : "Use key"));
+        label.append(icon, node("span", "day-13-lock-caption", needsKey ? "Locked" : "Use key"));
         b.append(label);
         if (hasKey) b.classList.add("day-13-key-ready");
       } else if (!opened) {
@@ -1735,11 +1736,11 @@
     let videoCarouselStart = null;
     if (isLocked()) {
       const waiting = node("section", "day-13-waiting");
-      const title = node("h2", "modal-title", "This one needs a key 🔒");
+      const title = node("h2", "modal-title", "Day 13 is locked 🔒");
       title.id = "dialog-title";
-      const note = node("p", "modal-message", "Let’s open this one together when we’re on a call ♡");
+      const note = node("p", "modal-message", "I’ll send you the key when we’re on a call so we can open it together ♡");
       note.setAttribute("role", "status");
-      const seeKey = node("button", "action", "See your key");
+      const seeKey = node("button", "action", "Go to door 13");
       seeKey.type = "button";
       seeKey.hidden = true;
       seeKey.addEventListener("click", () => {
