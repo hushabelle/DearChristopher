@@ -1797,21 +1797,39 @@
     return form;
   }
 
-  const adventRatingPath = (accountId) => `uploads/${accountId}/13/advent-rating.json`;
-  async function loadAdventRating(accountId) {
+  async function readAdventRating(path) {
     try {
-      // Check the current storage listing first so a cached download of a
-      // deleted test rating cannot suppress the prompt.
-      const listing = await client.storage.from("calendar-media")
-        .list(`uploads/${accountId}/13`, { search: "advent-rating.json" });
-      if (!listing.error && !listing.data?.some((file) => file.name === "advent-rating.json")) return null;
-      const result = await client.storage.from("calendar-media").download(adventRatingPath(accountId));
+      const result = await client.storage.from("calendar-media").download(path);
       if (result.error) return null;
-      const { stars, feedback } = JSON.parse(await result.data.text());
+      const { stars, feedback, submittedAt } = JSON.parse(await result.data.text());
       return Number.isInteger(stars) && stars >= 1 && stars <= 5
-        ? { stars, feedback: typeof feedback === "string" ? feedback : "" } : null;
+        ? { stars, feedback: typeof feedback === "string" ? feedback : "", submittedAt } : null;
     } catch {
       return null;
+    }
+  }
+
+  async function loadAdventRatings(accountId) {
+    try {
+      const folder = `uploads/${accountId}/13`;
+      const files = [];
+      let offset = 0;
+      while (true) {
+        const listing = await client.storage.from("calendar-media").list(folder, {
+          search: "advent-rating", limit: 100, offset, sortBy: { column: "created_at", order: "desc" },
+        });
+        if (listing.error) return [];
+        files.push(...listing.data.filter((file) => /^advent-rating(?:-[\w-]+)?\.json$/.test(file.name)));
+        if (listing.data.length < 100) break;
+        offset += listing.data.length;
+      }
+      const ratings = await Promise.all(files.map(async (file) => {
+        const rating = await readAdventRating(`${folder}/${file.name}`);
+        return rating ? { ...rating, createdAt: rating.submittedAt || file.created_at } : null;
+      }));
+      return ratings.filter(Boolean).sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+    } catch {
+      return [];
     }
   }
 
@@ -1819,21 +1837,27 @@
     const display = $("partner-rating");
     const opener = opens.find((door) => door.day === 13) || opens[0];
     display.hidden = true;
-    let rating = opener ? await loadAdventRating(opener.opened_by) : null;
-    if (!rating && !opener) {
+    let ratings = opener ? await loadAdventRatings(opener.opened_by) : [];
+    if (!ratings.length && !opener) {
       const folders = await client.storage.from("calendar-media").list("uploads");
       for (const folder of folders.data || []) {
-        rating = await loadAdventRating(folder.name);
-        if (rating) break;
+        ratings = await loadAdventRatings(folder.name);
+        if (ratings.length) break;
       }
     }
-    if (role !== "organiser" || rating === null) return;
-    display.textContent = `${CALENDAR_CONFIG.recipient}’s calendar rating: ${rating.stars}/5 stars${rating.feedback ? ` — ${rating.feedback}` : ""}`;
+    if (role !== "organiser" || !ratings.length) return;
+    display.textContent = `${CALENDAR_CONFIG.recipient}’s calendar ratings\n${ratings.map((rating) => {
+      const date = rating.createdAt && !Number.isNaN(Date.parse(rating.createdAt))
+        ? `${new Date(rating.createdAt).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" })}: ` : "";
+      return `${date}${rating.stars}/5 stars${rating.feedback ? ` — ${rating.feedback}` : ""}`;
+    }).join("\n")}`;
     display.hidden = false;
   }
 
   function askForAdventRating(accountId, remember) {
     return new Promise((resolve) => {
+      const path = accountId ? `uploads/${accountId}/13/advent-rating-${crypto.randomUUID()}.json` : null;
+      const submittedAt = new Date().toISOString();
       const onClose = () => finish(false);
       function finish(proceed) {
         dialog.removeEventListener("close", onClose);
@@ -1842,11 +1866,11 @@
       }
       const form = makeAdventRating(async (stars, feedback) => {
         if (accountId) {
-          const data = new Blob([JSON.stringify({ stars, feedback })], { type: "application/json" });
+          const data = new Blob([JSON.stringify({ stars, feedback, submittedAt })], { type: "application/json" });
           const result = await client.storage.from("calendar-media")
-            .upload(adventRatingPath(accountId), data, { upsert: false });
+            .upload(path, data, { upsert: false });
           if (result.error) {
-            const saved = await loadAdventRating(accountId);
+            const saved = await readAdventRating(path);
             if (!saved || saved.stars !== stars || saved.feedback !== feedback) throw result.error;
           }
         }
@@ -2017,9 +2041,7 @@
     if (day === 13) {
       const preview = role === "organiser";
       const accountId = preview ? null : user.id;
-      const alreadyAsked = preview
-        ? adventRatingSeen.has("organiser")
-        : await loadAdventRating(accountId) !== null;
+      const alreadyAsked = preview && adventRatingSeen.has("organiser");
       if (isLocked()) return;
       if (!alreadyAsked) {
         const proceed = await askForAdventRating(accountId, () => {
@@ -2145,7 +2167,7 @@
       content.append(node("p", "modal-message", entry.message));
     }
     if (day === 13 && role === "partner") {
-      const rating = await loadAdventRating(user.id);
+      const [rating] = await loadAdventRatings(user.id);
       if (isLocked()) return;
       if (rating) {
         content.append(makeRatingSummary(rating.stars, rating.feedback));
