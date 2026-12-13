@@ -503,13 +503,13 @@
       if ([4, 11, 18].includes(day)) b.classList.add("tall");
       if ([7, 16, 25].includes(day)) b.classList.add("large");
       if (available && !opened) b.classList.add("available");
-      if (opened && !hasKey) b.classList.add("opened");
+      if (opened) b.classList.add("opened");
       b.setAttribute(
         "aria-label",
         `December ${day}: ${needsKey ? "locked, waiting for your key" : hasKey ? "use your key" : opened ? "opened" : available ? "ready to open" : "not yet available"}`,
       );
       b.append(node("span", "number", String(day)));
-      if (needsKey || hasKey) {
+      if ((needsKey || hasKey) && !opened) {
         b.classList.add("day-13-key-tile");
         const label = node("span", "day-13-lock-label");
         const icon = node("span", "day-13-lock-icon", "🔒");
@@ -645,6 +645,14 @@
             })
             .catch(() => {});
         }
+      }
+      if (opened && hasKey) {
+        b.classList.add("day-13-key-tile", "day-13-key-ready", "day-13-key-thumbnail");
+        const label = node("span", "day-13-lock-label");
+        const icon = node("span", "day-13-lock-icon", "🔒");
+        icon.setAttribute("aria-hidden", "true");
+        label.append(icon, node("span", "day-13-lock-caption", "Drop key"));
+        b.append(label);
       }
       async function reveal() {
         if (doorOpening) return;
@@ -1729,7 +1737,7 @@
     skip.type = "button";
     const status = node("p", "advent-rating-status");
     status.setAttribute("role", "status");
-    const feedbackLabel = node("label", "advent-feedback-label", "Leave a note for Anna (optional)");
+    const feedbackLabel = node("label", "advent-feedback-label", "Leave a note to the creator (optional)");
     const feedback = node("textarea", "advent-feedback");
     feedback.rows = 3;
     feedback.maxLength = 1000;
