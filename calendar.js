@@ -501,7 +501,7 @@
       b.classList.add(wrappingOverrides[day] || wrappingStyles[(day - 1) % wrappingStyles.length]);
       if ([2, 10, 13, 15, 22].includes(day)) b.classList.add("wide");
       if ([4, 11, 18].includes(day)) b.classList.add("tall");
-      if ([7, 16, 25].includes(day)) b.classList.add("large");
+      if ([7, 14, 16, 25].includes(day)) b.classList.add("large");
       if (available && !opened) b.classList.add("available");
       if (opened) b.classList.add("opened");
       b.setAttribute(
@@ -1973,6 +1973,25 @@
     });
   }
 
+  function playDayFourteenClimb() {
+    return new Promise((resolve) => {
+      const onClose = () => finish(false);
+      function finish(proceed) {
+        dialog.removeEventListener("close", onClose);
+        resolve(proceed);
+      }
+      const title = node("h2", "modal-title", "Climb together");
+      title.id = "dialog-title";
+      title.tabIndex = -1;
+      const game = climbingGame.create({ node, onComplete: () => finish(true) });
+      content.replaceChildren(node("p", "modal-tag", "December 14"), title, game);
+      content.scrollTop = 0;
+      dialog.addEventListener("close", onClose, { once: true });
+      if (!dialog.open) dialog.showModal();
+      title.focus();
+    });
+  }
+
   function openBirthdayCrossword() {
     if (doorOpening || dialog.open) return;
     if (role === "partner" && dayThirteenKeyStatus !== "key") return;
@@ -2085,6 +2104,12 @@
         interludeShown = true;
       }
       if (interludeShown) content.replaceChildren();
+    }
+    if (day === 14) {
+      if (!await playDayFourteenClimb()) return;
+      interludeShown = true;
+      if (!dialog.open) return;
+      content.replaceChildren();
     }
     if (day === 3) {
       content.append(node("p", "modal-tag", "December 3"), node("h2", "modal-title", "A little word search"));

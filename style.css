@@ -2169,3 +2169,76 @@ dialog::before {
 #dialog-content { position: relative; z-index: 1; }
 dialog .close { z-index: 2; }
 .water-ripples { z-index: -1; }
+
+/* Day 14 climbing game */
+.climb-instructions, .climb-boost-note { margin: 8px 0; line-height: 1.45; font-size: .9rem; }
+.climb-boost-note { color: #765442; font-size: .8rem; }
+.climb-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.climb-selectors { display: flex; gap: 7px; }
+.climb-person, .climb-secondary {
+  padding: 8px 12px;
+  border: 1px solid #cbb9a3;
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #58332c;
+  font: 700 .8rem 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+.climb-person-anna[aria-pressed="true"] { background: #a84e58; border-color: #a84e58; color: white; }
+.climb-person-chris[aria-pressed="true"] { background: #34715e; border-color: #34715e; color: white; }
+.climb-counter { margin: 0; color: #6b4332; font-weight: 700; font-size: .85rem; }
+.climb-stats { display: flex; align-items: center; gap: 10px; }
+.climb-clock { margin: 0; color: #6b4332; font-weight: 700; font-variant-numeric: tabular-nums; }
+.climb-clock.is-low { color: #aa343f; }
+.climb-board {
+  position: relative;
+  width: min(100%, 350px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 4px solid #b98a68;
+  border-radius: 18px;
+  background: repeating-linear-gradient(0deg, transparent 0 53px, #af8d6d24 54px 55px), linear-gradient(145deg, #f2dcbf, #e5c8a5);
+  box-shadow: inset 0 2px 8px #9c6f4533;
+}
+.climb-route { position: absolute; height: 0; border-top: 2px solid #a3806980; transform-origin: left center; pointer-events: none; }
+.climb-route-boost { border-top: 3px dashed #b9782f; }
+.climb-hold {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: clamp(40px, 13%, 48px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 3px solid #7c7770;
+  border-radius: 42% 57% 45% 52%;
+  background: #aaa398;
+  box-shadow: 0 3px 0 #776960, inset 0 2px 3px #fff8;
+  cursor: pointer;
+}
+.climb-hold.climb-finish { background: #f4ede2; border-color: #a88b4a; }
+.climb-hold.climb-finish:not(.is-occupied)::after { content: '★'; color: #9c7630; font-size: 1rem; }
+.climb-hold.climb-boost-hold { background: #f3bc58; border-color: #ad762a; }
+.climb-hold.climb-fragile { background: repeating-linear-gradient(135deg, #b88d83 0 6px, #f1d8c3 6px 12px); border-color: #9b6359; }
+.climb-hold.is-crumbled { opacity: .2; box-shadow: none; filter: grayscale(1); }
+.climb-hold.is-reachable { outline: 3px solid #fff8ca; box-shadow: 0 0 0 5px #e9a92a, 0 0 14px #e3a72f; }
+.climb-hold:focus-visible, .climb-person:focus-visible, .climb-secondary:focus-visible { outline: 3px solid #8c3946; outline-offset: 3px; }
+.climb-hold:disabled { cursor: default; }
+.climb-marker {
+  display: block;
+  width: 44px;
+  height: 44px;
+  background-image: url('assets/climbing-characters-flat.png');
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 2px #38251f99);
+  pointer-events: none;
+}
+.climb-marker-anna { background-position: left center; }
+.climb-marker-chris { background-position: right center; }
+.climb-controls { display: flex; gap: 8px; margin-top: 14px; }
+.climb-secondary:disabled { opacity: .5; cursor: default; }
+.climb-status { margin: 10px 0 0; font-weight: 700; color: #734632; }
+.climb-status:empty { display: none; }
+.climb-open { margin-top: 12px; }
