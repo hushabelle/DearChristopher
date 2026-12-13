@@ -260,6 +260,7 @@
       previewedDays.clear();
       clearPreviewPhotos();
       $("calendar").replaceChildren();
+      $("day-13-drag-key")?.remove();
       $("preview-date").value = "";
       $("login").hidden = false;
       $("app").hidden = true;
@@ -346,6 +347,102 @@
       : messages[dayThirteenKeyStatus] || "Checking the lock…";
   }
 
+  function makeDraggableDayThirteenKey(lock, onUnlock) {
+    const key = node("button", "door day-13-key-pickup");
+    key.id = "day-13-key";
+    key.type = "button";
+    key.setAttribute("aria-label", "Your day 13 key. Drag to door 13, or tap to pick it up.");
+    key.setAttribute("aria-pressed", "false");
+    const icon = node("span", "day-13-lock-icon", "🗝️");
+    icon.setAttribute("aria-hidden", "true");
+    const label = node("span", "day-13-pickup-caption", "Drag or tap");
+    const caption = lock.querySelector(".day-13-lock-caption");
+    key.append(icon, label);
+
+    let pickedUp = false;
+    let pointer = null;
+    let ghost = null;
+    let moved = false;
+
+    function pickUp() {
+      pickedUp = true;
+      key.setAttribute("aria-pressed", "true");
+      label.textContent = "Key selected";
+      caption.textContent = "Tap lock";
+      lock.classList.add("day-13-key-target");
+      lock.setAttribute("aria-label", "Use your key to open day 13");
+      lock.focus({ preventScroll: true });
+    }
+    function overLock(event) {
+      const rect = lock.getBoundingClientRect();
+      return event.clientX >= rect.left && event.clientX <= rect.right
+        && event.clientY >= rect.top && event.clientY <= rect.bottom;
+    }
+    function finishDrag() {
+      ghost?.remove();
+      ghost = null;
+      pointer = null;
+      lock.classList.toggle("day-13-key-target", pickedUp);
+    }
+    async function unlock() {
+      if (key.disabled || !key.isConnected) return;
+      key.disabled = true;
+      caption.textContent = "Unlocked!";
+      try {
+        await onUnlock();
+      } catch (error) {
+        showError(error);
+      } finally {
+        if (key.isConnected) {
+          key.disabled = false;
+          caption.textContent = pickedUp ? "Tap lock" : "Drop key";
+        }
+      }
+    }
+    lock.addEventListener("click", () => {
+      if (!key.isConnected) return;
+      if (pickedUp) unlock();
+      else {
+        key.focus({ preventScroll: true });
+      }
+    });
+    key.addEventListener("click", (event) => {
+      if (!moved || event.detail === 0) pickUp();
+    });
+    key.addEventListener("pointerdown", (event) => {
+      if (pointer || event.button !== 0) return;
+      pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      moved = false;
+      key.setPointerCapture(event.pointerId);
+    });
+    key.addEventListener("pointermove", (event) => {
+      if (pointer?.id !== event.pointerId) return;
+      if (!ghost) {
+        if (Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) < 8) return;
+        moved = true;
+        ghost = node("span", "day-13-drag-key", "🗝️");
+        ghost.id = "day-13-drag-key";
+        ghost.setAttribute("aria-hidden", "true");
+        document.body.append(ghost);
+      }
+      ghost.style.left = `${event.clientX}px`;
+      ghost.style.top = `${event.clientY}px`;
+      lock.classList.toggle("day-13-key-target", overLock(event));
+    });
+    key.addEventListener("pointerup", (event) => {
+      if (pointer?.id !== event.pointerId) return;
+      const dropped = moved && overLock(event);
+      finishDrag();
+      if (dropped) unlock();
+    });
+    for (const event of ["pointercancel", "lostpointercapture"]) {
+      key.addEventListener(event, (event) => {
+        if (pointer?.id === event.pointerId) finishDrag();
+      });
+    }
+    return key;
+  }
+
   function render() {
     $("app-notice").textContent = "";
     const waiting = role === "organiser" ? days.filter((entry) => {
@@ -370,7 +467,7 @@
       const keyOn = dayThirteenKeyStatus === "key";
       keyWaiting.querySelector("h2").textContent = keyOn ? "Your Day 13 key is here! 🗝️" : "Day 13 is locked 🔒";
       keyWaiting.querySelector("p").textContent = keyOn
-        ? "Tap the key on door 13 to open it."
+        ? "Drag your key onto door 13. You can also tap the key, then the lock."
         : "I’ll send you the key when we’re on a call so we can open it together ♡";
       keyWaiting.querySelector("button").hidden = !keyOn;
     }
@@ -409,9 +506,9 @@
       if (needsKey || hasKey) {
         b.classList.add("day-13-key-tile");
         const label = node("span", "day-13-lock-label");
-        const icon = node("span", "day-13-lock-icon", needsKey ? "🔒" : "🗝️");
+        const icon = node("span", "day-13-lock-icon", "🔒");
         icon.setAttribute("aria-hidden", "true");
-        label.append(icon, node("span", "day-13-lock-caption", needsKey ? "Locked" : "Use key"));
+        label.append(icon, node("span", "day-13-lock-caption", needsKey ? "Locked" : "Drop key"));
         b.append(label);
         if (hasKey) b.classList.add("day-13-key-ready");
       } else if (!opened) {
@@ -543,7 +640,7 @@
             .catch(() => {});
         }
       }
-      b.addEventListener("click", async () => {
+      async function reveal() {
         if (doorOpening) return;
         doorOpening = true;
         sparkleDoor(b);
@@ -553,9 +650,15 @@
         } finally {
           doorOpening = false;
         }
-      });
+      }
       if (existing) existing.replaceWith(b);
       else calendar.append(b);
+      if (day === 13) {
+        $("day-13-key")?.remove();
+        $("day-13-drag-key")?.remove();
+      }
+      if (hasKey) b.after(makeDraggableDayThirteenKey(b, reveal));
+      else b.addEventListener("click", reveal);
     }
     const birthdayDoor = $("birthday-door");
     if (birthdayUnlocked && !birthdayDoor) {
