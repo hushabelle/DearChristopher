@@ -1809,6 +1809,68 @@
     });
   }
 
+  async function loadDayThirteenRecipes() {
+    try {
+      const result = await client.storage.from("calendar-media").download("surprises/13/recook-meal.json");
+      if (result.error) return null;
+      const { recipes } = JSON.parse(await result.data.text());
+      const appliances = ["pan", "oven"];
+      if (!Array.isArray(recipes) || recipes.length !== appliances.length) return null;
+      if (!recipes.every((recipe, index) => (
+        recipe?.appliance === appliances[index]
+        && Array.isArray(recipe.ingredients)
+        && recipe.ingredients.some((ingredient) => ingredient?.used === true)
+        && recipe.ingredients.every((ingredient) => typeof ingredient?.name === "string"
+          && typeof ingredient.used === "boolean")
+      ))) return null;
+      return await Promise.all(recipes.map(async (recipe) => {
+        let photoUrl;
+        if (typeof recipe.photoPath === "string" && recipe.photoPath.startsWith("surprises/13/")) {
+          try { photoUrl = await signed(recipe.photoPath); } catch { /* The ingredients still work. */ }
+        }
+        return {
+          ...recipe,
+          photoUrl,
+          ingredients: recipe.ingredients.map((ingredient) => ({
+            ...ingredient,
+            emoji: typeof ingredient.emoji === "string" && ingredient.emoji ? ingredient.emoji : "🥄",
+          })),
+        };
+      }));
+    } catch {
+      return null;
+    }
+  }
+
+  function playDayThirteenMeal(recipes) {
+    return new Promise((resolve) => {
+      const onClose = () => finish(false);
+      function finish(proceed) {
+        dialog.removeEventListener("close", onClose);
+        resolve(proceed);
+      }
+      const title = node("h2", "modal-title", "Recook our meal");
+      title.id = "dialog-title";
+      title.tabIndex = -1;
+      const game = recookMeal.create({
+        recipes,
+        node,
+        ingredientArt: {
+          whole: "assets/recook-whole-ingredients.png",
+          prepared: "assets/recook-prepared-ingredients.png",
+          extra: "assets/recook-extra-ingredients.png",
+        },
+        isActive: () => dialog.open && game.isConnected,
+        onComplete: () => finish(true),
+      });
+      content.replaceChildren(title, game);
+      content.scrollTop = 0;
+      dialog.addEventListener("close", onClose, { once: true });
+      if (!dialog.open) dialog.showModal();
+      title.focus();
+    });
+  }
+
   function openBirthdayCrossword() {
     if (doorOpening || dialog.open) return;
     if (role === "partner" && dayThirteenKeyStatus !== "key") return;
@@ -1899,7 +1961,7 @@
       if (!birthdayDoor.isConnected) return;
     }
     if (isLocked()) return;
-    let ratingShown = false;
+    let interludeShown = false;
     if (day === 13) {
       const preview = role === "organiser";
       const accountId = preview ? null : user.id;
@@ -1924,9 +1986,15 @@
           }
         });
         if (!proceed) return;
-        ratingShown = true;
-        content.replaceChildren();
+        interludeShown = true;
       }
+      const recipes = await loadDayThirteenRecipes();
+      if (isLocked() || (interludeShown && !dialog.open)) return;
+      if (recipes) {
+        if (!await playDayThirteenMeal(recipes)) return;
+        interludeShown = true;
+      }
+      if (interludeShown) content.replaceChildren();
     }
     if (day === 3) {
       content.append(node("p", "modal-tag", "December 3"), node("h2", "modal-title", "A little word search"));
@@ -2274,9 +2342,9 @@
       });
       content.append(form);
     }
-    if (isLocked() || (ratingShown && !dialog.open)) return;
+    if (isLocked() || (interludeShown && !dialog.open)) return;
     if (!dialog.open) dialog.showModal();
-    if (ratingShown) {
+    if (interludeShown) {
       const title = $("dialog-title");
       title.tabIndex = -1;
       title.focus();
