@@ -187,7 +187,7 @@ const recookMeal = (() => {
       stage.append(feedback, station, tray);
       panel.append(roundLabel);
       if (recipe.photoUrl) {
-        const hint = node("button", "recook-hint", "Click here if you’re lame and need some hints 🤭");
+        const hint = node("button", "recook-hint", "Click here if you’re lame and need some hints");
         hint.type = "button";
         hint.setAttribute("aria-expanded", "false");
         const photo = node("img", "recook-photo");
@@ -203,7 +203,7 @@ const recookMeal = (() => {
           if (show && !photo.src) photo.src = recipe.photoUrl;
           photo.hidden = !show;
           hint.setAttribute("aria-expanded", String(show));
-          hint.textContent = show ? "Hide the hint 🙈" : "Click here if you’re lame and need some hints 🤭";
+          hint.textContent = show ? "Hide the hint 🙈" : "Click here if you’re lame and need some hints";
         });
         panel.append(hint, photo);
       }
