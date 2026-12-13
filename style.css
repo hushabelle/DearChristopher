@@ -1386,7 +1386,36 @@ dialog[open]::backdrop {
   padding-top: 14px;
   border-top: 1px solid #e5d29e;
 }
-.day-13-key-control .action { margin: 0; }
+.day-13-key-control > span { font-weight: 700; }
+.day-13-key-switch {
+  position: relative;
+  min-width: 72px;
+  min-height: 36px;
+  padding: 4px 8px 4px 29px;
+  border: 0;
+  border-radius: 20px;
+  background: #e7daca;
+  color: #553b2f;
+  font: 700 .85rem 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+.day-13-key-switch::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fffaf0;
+}
+.day-13-key-switch[aria-checked="true"] {
+  padding: 4px 29px 4px 8px;
+  background: #246b4d;
+  color: #fffaf0;
+}
+.day-13-key-switch[aria-checked="true"]::before { left: auto; right: 8px; }
+.day-13-key-switch:disabled { opacity: .65; cursor: default; }
 .day-13-key-control p { font-size: .85rem; }
 
 .camera-button {
