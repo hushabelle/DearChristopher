@@ -381,7 +381,8 @@ body.scratch-dialog-open {
 }
 .recook-photo[hidden] { display: none; }
 .recook-hint {
-  margin: 2px 0 10px;
+  display: block;
+  margin: 12px 0 0;
   padding: 8px 12px;
   border: 1px solid #c8a889;
   border-radius: 10px;

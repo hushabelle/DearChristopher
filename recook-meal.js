@@ -185,7 +185,7 @@ const recookMeal = (() => {
 
       station.append(steam, dish);
       stage.append(feedback, station, tray);
-      panel.append(roundLabel);
+      panel.append(roundLabel, guide, stage);
       if (recipe.photoUrl) {
         const hint = node("button", "recook-hint", "Click here if you’re lame and need some hints");
         hint.type = "button";
@@ -207,7 +207,7 @@ const recookMeal = (() => {
         });
         panel.append(hint, photo);
       }
-      panel.append(guide, stage, cook);
+      panel.append(cook);
       game.append(panel);
       syncIngredients();
     }
