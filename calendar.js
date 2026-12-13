@@ -2004,25 +2004,13 @@
     if (day === 13) {
       const preview = role === "organiser";
       const accountId = preview ? null : user.id;
-      const key = preview ? "organiser" : `advent-rating-13:${accountId}:${entry.unlock_at}`;
-      let alreadyAsked = adventRatingSeen.has(key);
-      try {
-        if (!preview && localStorage.getItem(key)) alreadyAsked = true;
-      } catch {
-        // The in-memory prompt state still works when storage is blocked.
-      }
-      if (!alreadyAsked && !preview && hadOpenedDay) {
-        alreadyAsked = await loadAdventRating(accountId) !== null;
-      }
+      const alreadyAsked = preview
+        ? adventRatingSeen.has("organiser")
+        : await loadAdventRating(accountId) !== null;
       if (isLocked()) return;
       if (!alreadyAsked) {
         const proceed = await askForAdventRating(accountId, () => {
-          adventRatingSeen.add(key);
-          try {
-            if (!preview) localStorage.setItem(key, "seen");
-          } catch {
-            // In-memory state covers the current session.
-          }
+          if (preview) adventRatingSeen.add("organiser");
         });
         if (!proceed) return;
         interludeShown = true;
