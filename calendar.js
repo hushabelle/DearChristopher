@@ -1863,7 +1863,7 @@
         isActive: () => dialog.open && game.isConnected,
         onComplete: () => finish(true),
       });
-      content.replaceChildren(title, game);
+      content.replaceChildren(node("p", "modal-tag", "December 13"), title, game);
       content.scrollTop = 0;
       dialog.addEventListener("close", onClose, { once: true });
       if (!dialog.open) dialog.showModal();
