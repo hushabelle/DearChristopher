@@ -356,6 +356,16 @@ body.scratch-dialog-open {
   resize: vertical;
 }
 .advent-rating-confirmation { margin: 16px 0; }
+.advent-rating-summary {
+  margin: 12px 0 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f2e6d2;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.advent-rating-summary p { margin: 0; }
+.advent-rating-summary p + p { margin-top: 8px; }
 .advent-rating-actions {
   display: flex;
   align-items: center;

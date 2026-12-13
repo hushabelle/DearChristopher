@@ -1755,10 +1755,13 @@
         const message = node("p", "advent-rating-confirmation", feedback.value.trim()
           ? "Thank you! Your rating and note have been sent ♡"
           : "Thank you! Your rating has been sent ♡");
+        const summary = node("div", "advent-rating-summary");
+        summary.append(node("p", "", `Your rating: ${selected}/5 stars`));
+        if (feedback.value.trim()) summary.append(node("p", "", feedback.value.trim()));
         const next = node("button", "action", "Continue");
         next.type = "button";
         next.addEventListener("click", onContinue);
-        form.replaceChildren(message, next);
+        form.replaceChildren(message, summary, next);
         next.focus();
       } catch {
         status.textContent = "Couldn’t send your rating. Try again or skip.";
@@ -2126,6 +2129,16 @@
     }
     if (!hasPhotoSlides) {
       content.append(node("p", "modal-message", entry.message));
+    }
+    if (day === 13 && role === "partner") {
+      const rating = await loadAdventRating(user.id);
+      if (isLocked()) return;
+      if (rating) {
+        const summary = node("section", "advent-rating-summary");
+        summary.append(node("p", "", `Your rating: ${rating.stars}/5 stars`));
+        if (rating.feedback) summary.append(node("p", "", rating.feedback));
+        content.append(summary);
+      }
     }
     let musicAnimation = null;
     if ((entry.type === "song" && songAudio) || spotifyItemUrl(entry.spotify_url)) {
