@@ -376,6 +376,19 @@ body.scratch-dialog-open {
 }
 .advent-rating-summary-stars .is-filled { color: #c58a28; }
 .advent-rating-summary .advent-rating-summary-note { margin-top: 10px; }
+.advent-rating-history {
+  margin: 16px 0;
+  color: #653b32;
+}
+.advent-rating-history summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.advent-rating-history-list {
+  max-height: 230px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .advent-rating-actions {
   display: flex;
   align-items: center;

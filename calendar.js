@@ -1725,8 +1725,28 @@
     return summary;
   }
 
-  function makeAdventRating(onSend, onContinue) {
+  function makeAdventRating(onSend, onContinue, ratings) {
     const form = node("form", "advent-rating");
+    const history = node("details", "advent-rating-history");
+    const historyTitle = node("summary", "", "Your previous ratings");
+    const historyList = node("div", "advent-rating-history-list");
+    history.append(historyTitle, historyList);
+    function renderHistory() {
+      historyList.replaceChildren();
+      if (!ratings.length) {
+        historyList.append(node("p", "", "No ratings yet."));
+        return;
+      }
+      for (const rating of ratings) {
+        const entry = makeRatingSummary(rating.stars, rating.feedback);
+        const date = rating.createdAt && !Number.isNaN(Date.parse(rating.createdAt))
+          ? new Date(rating.createdAt).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" })
+          : "Date unavailable";
+        entry.querySelector(".advent-rating-summary-label").textContent = date;
+        historyList.append(entry);
+      }
+    }
+    renderHistory();
     const stars = node("fieldset", "advent-stars");
     stars.setAttribute("aria-label", "Rate the calendar out of five stars");
     const actions = node("div", "advent-rating-actions");
@@ -1771,10 +1791,13 @@
       if (submit.disabled) return;
       submit.disabled = true;
       skip.disabled = true;
+      feedback.disabled = true;
       inputs.forEach((input) => { input.disabled = true; });
       status.textContent = "Sending your rating…";
       try {
-        await onSend(selected, feedback.value.trim());
+        const saved = await onSend(selected, feedback.value.trim());
+        ratings.unshift(saved);
+        renderHistory();
         const message = node("p", "advent-rating-confirmation", feedback.value.trim()
           ? "Thank you! Your rating and note have been sent ♡"
           : "Thank you! Your rating has been sent ♡");
@@ -1782,18 +1805,19 @@
         const next = node("button", "action", "Continue");
         next.type = "button";
         next.addEventListener("click", onContinue);
-        form.replaceChildren(message, summary, next);
+        form.replaceChildren(message, summary, history, next);
         next.focus();
       } catch {
         status.textContent = "Couldn’t send your rating. Try again or skip.";
         submit.disabled = false;
         skip.disabled = false;
+        feedback.disabled = false;
         inputs.forEach((input) => { input.disabled = false; });
       }
     });
     skip.addEventListener("click", onContinue);
     actions.append(submit, skip);
-    form.append(stars, feedbackLabel, actions, status);
+    form.append(stars, feedbackLabel, actions, status, history);
     return form;
   }
 
@@ -1854,10 +1878,10 @@
     display.hidden = false;
   }
 
-  function askForAdventRating(accountId, remember) {
+  function askForAdventRating(accountId, remember, ratings) {
     return new Promise((resolve) => {
       const path = accountId ? `uploads/${accountId}/13/advent-rating-${crypto.randomUUID()}.json` : null;
-      const submittedAt = new Date().toISOString();
+      let submittedAt;
       const onClose = () => finish(false);
       function finish(proceed) {
         dialog.removeEventListener("close", onClose);
@@ -1865,6 +1889,7 @@
         resolve(proceed);
       }
       const form = makeAdventRating(async (stars, feedback) => {
+        submittedAt ||= new Date().toISOString();
         if (accountId) {
           const data = new Blob([JSON.stringify({ stars, feedback, submittedAt })], { type: "application/json" });
           const result = await client.storage.from("calendar-media")
@@ -1874,7 +1899,8 @@
             if (!saved || saved.stars !== stars || saved.feedback !== feedback) throw result.error;
           }
         }
-      }, () => finish(true));
+        return { stars, feedback, createdAt: submittedAt };
+      }, () => finish(true), ratings);
       const title = node("h2", "modal-title", "Are you enjoying your advent calendar?");
       title.id = "dialog-title";
       title.tabIndex = -1;
@@ -2044,9 +2070,11 @@
       const alreadyAsked = preview && adventRatingSeen.has("organiser");
       if (isLocked()) return;
       if (!alreadyAsked) {
+        const ratings = accountId ? await loadAdventRatings(accountId) : [];
+        if (isLocked()) return;
         const proceed = await askForAdventRating(accountId, () => {
           if (preview) adventRatingSeen.add("organiser");
-        });
+        }, ratings);
         if (!proceed) return;
         interludeShown = true;
       }
@@ -2165,13 +2193,6 @@
     }
     if (!hasPhotoSlides) {
       content.append(node("p", "modal-message", entry.message));
-    }
-    if (day === 13 && role === "partner") {
-      const [rating] = await loadAdventRatings(user.id);
-      if (isLocked()) return;
-      if (rating) {
-        content.append(makeRatingSummary(rating.stars, rating.feedback));
-      }
     }
     let musicAnimation = null;
     if ((entry.type === "song" && songAudio) || spotifyItemUrl(entry.spotify_url)) {
