@@ -774,18 +774,19 @@ body.scratch-dialog-open {
 .day-13-key-ready .day-13-lock-caption { background: #fff0b3; color: #4c321a; }
 .day-13-key-ready .day-13-lock-icon { animation: surprise-entrance 400ms ease-out; }
 .door.day-13-key-thumbnail .day-13-lock-label {
-  inset: auto 6px 6px auto;
+  inset: 6px auto auto 6px;
   gap: 2px;
   padding: 5px;
-  border-radius: 9px;
-  background: #241b1fd9;
+  background: transparent;
 }
+.door.day-13-key-thumbnail .number { left: auto; right: 10px; }
 .door.day-13-key-thumbnail .day-13-lock-icon { font-size: 1.3rem; }
 .door.day-13-key-thumbnail .day-13-lock-caption {
   padding: 0;
   background: transparent;
   color: #fff6d0;
   font-size: .6rem;
+  text-shadow: 0 1px 3px #241b1f;
 }
 .door.day-13-key-pickup {
   display: grid;
