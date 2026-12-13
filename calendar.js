@@ -30,6 +30,9 @@
     partner: { choices: [null, null], complete: false },
   };
   const birthdayProgress = { organiser: {}, partner: {} };
+  let dayThirteenKeyStatus = null;
+  let dayThirteenKeyTimer = null;
+  let givingDayThirteenKey = false;
   const adventRatingSeen = new Set();
   const daySevenSolved = { organiser: false, partner: false };
   const dayTenScratched = { organiser: new Set(), partner: new Set() };
@@ -245,6 +248,9 @@
   }
   async function init(session) {
     $("login-error").textContent = "";
+    clearTimeout(dayThirteenKeyTimer);
+    dayThirteenKeyStatus = null;
+    givingDayThirteenKey = false;
     if (!session) {
       user = null;
       role = null;
@@ -272,6 +278,7 @@
     $("view-label").textContent =
       role === "organiser" ? "ORGANISER VIEW" : "A LITTLE SOMETHING FOR YOU";
     await refresh();
+    pollDayThirteenKey(user);
   }
   async function refresh() {
     const [d, o] = await Promise.all([
@@ -288,6 +295,46 @@
     render();
     if (role === "organiser") showPartnerRating();
   }
+
+  async function pollDayThirteenKey(account) {
+    if (!account || user !== account || dayThirteenKeyStatus === "key") return;
+    try {
+      if (document.hidden) return;
+      const result = await client.rpc("day_thirteen_key_status");
+      if (user !== account || dayThirteenKeyStatus === "key") return;
+      const status = result.error ? "unavailable" : result.data;
+      if (role === "partner" && status === "key" && !days.some((day) => day.day === 13)) {
+        const entry = await client.from("calendar_days").select("*").eq("day", 13).maybeSingle();
+        if (user !== account || entry.error || !entry.data) return;
+        days = [...days.filter((day) => day.day !== 13), entry.data];
+      }
+      if (dayThirteenKeyStatus !== status) {
+        dayThirteenKeyStatus = status;
+        render();
+      }
+    } catch {
+      // Retry on the next poll if the connection drops.
+    } finally {
+      if (user === account && dayThirteenKeyStatus !== "key") {
+        dayThirteenKeyTimer = setTimeout(() => pollDayThirteenKey(account), 4000);
+      }
+    }
+  }
+
+  function renderOrganiserKeyControl() {
+    const button = $("give-day-13-key");
+    button.disabled = givingDayThirteenKey || dayThirteenKeyStatus !== "locked";
+    const messages = {
+      before_date: "You can give him the key on 13 December.",
+      locked: "Day 13 is locked until you give him the key.",
+      key: "Key sent! Christopher can now open day 13.",
+      unavailable: "The key controls are unavailable. Check the day 13 setup.",
+    };
+    $("day-13-key-status").textContent = givingDayThirteenKey
+      ? "Giving him the key…"
+      : messages[dayThirteenKeyStatus] || "Checking the lock…";
+  }
+
   function render() {
     $("app-notice").textContent = "";
     const waiting = role === "organiser" ? days.filter((entry) => {
@@ -300,24 +347,33 @@
       ? `${previewedDays.size} doors previewed · ${waiting} ready in preview`
       : `${opens.length} of 25 little surprises opened`;
     if (role === "organiser") {
+      renderOrganiserKeyControl();
       $("real-progress").textContent = `${CALENDAR_CONFIG.recipient} has opened ${opens.length} of 25 doors.`;
       $("preview-status").textContent = previewDate
         ? `Previewing ${new Date(`${previewDate}T12:00:00Z`).toLocaleDateString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "long", year: "numeric" })}. Future doors are locked in this preview.`
         : "Using the real date. You can still preview any door; choose a pretend date to test locked doors.";
     }
     const calendar = $("calendar");
+    const keyWaiting = content.querySelector(".day-13-waiting");
+    if (dialog.open && keyWaiting && dayThirteenKeyStatus === "key") {
+      keyWaiting.querySelector("h2").textContent = "Your key is here! 🗝️";
+      keyWaiting.querySelector("p").textContent = "Tap the key on door 13 to open it.";
+      keyWaiting.querySelector("button").hidden = false;
+    }
     let birthdayUnlocked = false;
     for (let day = 1; day <= 25; day++) {
+      const needsKey = day === 13 && role === "partner" && dayThirteenKeyStatus !== "key";
       const entry = days.find((x) => x.day === day),
         available =
-          !!entry &&
+          !!entry && !needsKey &&
           (role === "partner" || (previewDate
             ? londonDate(new Date(entry.unlock_at)) <= previewDate
             : new Date(entry.unlock_at) <= new Date())),
-        opened = !!entry && (role === "organiser"
+        opened = !!entry && !needsKey && (role === "organiser"
           ? previewedDays.has(day) && (!previewDate || available)
           : opens.some((x) => x.day === day));
-      const signature = JSON.stringify([role, available, opened, entry]);
+      const hasKey = day === 13 && role === "partner" && available && !opened;
+      const signature = JSON.stringify([role, available, opened, entry, needsKey]);
       if (day === 13) birthdayUnlocked = opened;
       const existing = calendar.querySelector(`[data-day="${day}"]`);
       if (existing?.dataset.signature === signature) continue;
@@ -333,10 +389,17 @@
       if (opened) b.classList.add("opened");
       b.setAttribute(
         "aria-label",
-        `December ${day}: ${opened ? "opened" : available ? "ready to open" : "not yet available"}`,
+        `December ${day}: ${needsKey ? "locked, waiting for your key" : hasKey ? "use your key" : opened ? "opened" : available ? "ready to open" : "not yet available"}`,
       );
       b.append(node("span", "number", String(day)));
-      if (!opened) {
+      if (needsKey || hasKey) {
+        const label = node("span", "day-13-lock-label");
+        const icon = node("span", "day-13-lock-icon", needsKey ? "🔒" : "🗝️");
+        icon.setAttribute("aria-hidden", "true");
+        label.append(icon, node("span", "", needsKey ? "Locked" : "Use key"));
+        b.append(label);
+        if (hasKey) b.classList.add("day-13-key-ready");
+      } else if (!opened) {
         b.append(node("span", "knob"));
         if (b.classList.contains("gift-green")) {
           const bow = node("span", "gift-bow");
@@ -1651,6 +1714,25 @@
     let spotifyPlayerSetup = null;
     let songSwapStart = null;
     let videoCarouselStart = null;
+    if (day === 13 && role === "partner" && dayThirteenKeyStatus !== "key") {
+      const waiting = node("section", "day-13-waiting");
+      const title = node("h2", "modal-title", "This one needs a key 🔒");
+      title.id = "dialog-title";
+      const note = node("p", "modal-message", "Let’s open this one together when we’re on a call ♡");
+      note.setAttribute("role", "status");
+      const seeKey = node("button", "action", "See your key");
+      seeKey.type = "button";
+      seeKey.hidden = true;
+      seeKey.addEventListener("click", () => {
+        dialog.close();
+        $("calendar").querySelector('[data-day="13"]')?.focus();
+      });
+      waiting.append(title, note, seeKey);
+      content.append(waiting);
+      dialog.showModal();
+      return;
+    }
+    if (day === 13 && role === "partner") entry = days.find((item) => item.day === 13);
     if (!entry || (role === "organiser" && previewDate && !available)) {
       content.append(
         node("p", "modal-tag", `December ${day}`),
@@ -2162,6 +2244,29 @@
     dayTenScratched.organiser.clear();
     clearPreviewPhotos();
     render();
+  });
+  $("give-day-13-key").addEventListener("click", async () => {
+    if (role !== "organiser" || givingDayThirteenKey || dayThirteenKeyStatus !== "locked") return;
+    const account = user;
+    givingDayThirteenKey = true;
+    renderOrganiserKeyControl();
+    try {
+      const result = await client.rpc("give_day_thirteen_key");
+      if (result.error) throw result.error;
+      if (user !== account) return;
+      dayThirteenKeyStatus = "key";
+      givingDayThirteenKey = false;
+      renderOrganiserKeyControl();
+    } catch {
+      if (user === account) {
+        $("day-13-key-status").textContent = "Couldn’t give him the key. Please try again.";
+      }
+    } finally {
+      if (user === account) {
+        givingDayThirteenKey = false;
+        $("give-day-13-key").disabled = dayThirteenKeyStatus !== "locked";
+      }
+    }
   });
   document
     .querySelector(".close")

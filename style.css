@@ -478,6 +478,19 @@ body.scratch-dialog-open {
 .door.has-image .door-label {
   display: none;
 }
+.day-13-lock-label {
+  position: absolute;
+  inset: 30px 5px 8px;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  color: #fff6d0;
+  font: 700 .82rem 'DM Sans', sans-serif;
+}
+.day-13-lock-icon { font-size: clamp(1.2rem, 4vw, 1.85rem); line-height: 1; }
+.day-13-key-ready .day-13-lock-icon { animation: surprise-entrance 400ms ease-out; }
 footer {
   text-align: center;
   color: #a48b7d;
@@ -1364,6 +1377,17 @@ dialog[open]::backdrop {
   color: #805d45;
   font-size: .85rem;
 }
+.day-13-key-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e5d29e;
+}
+.day-13-key-control .action { margin: 0; }
+.day-13-key-control p { font-size: .85rem; }
 
 .camera-button {
   margin: 18px 10px 0 0;
