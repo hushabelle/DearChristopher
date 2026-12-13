@@ -336,9 +336,9 @@
     button.setAttribute("aria-checked", String(keyOn));
     button.querySelector("span").textContent = keyOn ? "On" : "Off";
     const messages = {
-      before_date: "Available from 13 December.",
-      locked: "Chris sees a padlock on day 13.",
-      key: "Chris has the key while this is on.",
+      before_date: "The switch is available on 13 December.",
+      locked: "Day 13 is locked.",
+      key: "Christopher can open day 13 while the key is on.",
       unavailable: "The key controls are unavailable. Check the day 13 setup.",
     };
     $("day-13-key-status").textContent = changingDayThirteenKey

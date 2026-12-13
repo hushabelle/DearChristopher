@@ -1396,21 +1396,19 @@ dialog[open]::backdrop {
   font-size: .85rem;
 }
 .day-13-key-control {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
+  gap: 8px 14px;
   margin-top: 14px;
-  padding: 10px 12px;
-  border: 1px solid #d8bd78;
-  border-radius: 12px;
-  background: #fffaf0;
+  padding-top: 14px;
+  border-top: 1px solid #e5d29e;
 }
 .day-13-key-control > span { font-weight: 700; }
 .day-13-key-switch {
   position: relative;
   min-width: 72px;
-  min-height: 44px;
+  min-height: 36px;
   padding: 4px 8px 4px 29px;
   border: 0;
   border-radius: 20px;
@@ -1422,7 +1420,7 @@ dialog[open]::backdrop {
 .day-13-key-switch::before {
   content: '';
   position: absolute;
-  top: 12px;
+  top: 8px;
   left: 8px;
   width: 20px;
   height: 20px;
@@ -1436,7 +1434,7 @@ dialog[open]::backdrop {
 }
 .day-13-key-switch[aria-checked="true"]::before { left: auto; right: 8px; }
 .day-13-key-switch:disabled { opacity: .65; cursor: default; }
-.day-13-key-control p { grid-column: 1 / -1; font-size: .85rem; }
+.day-13-key-control p { font-size: .85rem; }
 
 .camera-button {
   margin: 18px 10px 0 0;
