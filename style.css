@@ -762,9 +762,9 @@ body.scratch-dialog-open {
   position: absolute;
   z-index: 2;
   display: block;
-  top: 14px;
-  left: 25%;
-  right: 10%;
+  top: 32%;
+  left: 12%;
+  right: 12%;
   color: #fff8e8;
   font: 700 .9rem/1.15 Georgia, serif;
   text-align: center;
