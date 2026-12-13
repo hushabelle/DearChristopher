@@ -515,14 +515,15 @@ body.scratch-dialog-open {
   justify-items: center;
   gap: 5px;
   padding: 7px;
-  background: linear-gradient(155deg, #fff9e9, #eed39a);
+  background: transparent;
+  box-shadow: none;
   color: #50371f;
   text-align: center;
   cursor: grab;
   touch-action: none;
   user-select: none;
 }
-.door.day-13-key-pickup::before { border-color: #a6754380; }
+.door.day-13-key-pickup::before { display: none; }
 .door.day-13-key-pickup:active { cursor: grabbing; }
 .day-13-pickup-caption {
   font: 700 .75rem/1.2 'DM Sans', sans-serif;
