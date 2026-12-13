@@ -1800,6 +1800,11 @@
   const adventRatingPath = (accountId) => `uploads/${accountId}/13/advent-rating.json`;
   async function loadAdventRating(accountId) {
     try {
+      // Check the current storage listing first so a cached download of a
+      // deleted test rating cannot suppress the prompt.
+      const listing = await client.storage.from("calendar-media")
+        .list(`uploads/${accountId}/13`, { search: "advent-rating.json" });
+      if (!listing.error && !listing.data?.some((file) => file.name === "advent-rating.json")) return null;
       const result = await client.storage.from("calendar-media").download(adventRatingPath(accountId));
       if (result.error) return null;
       const { stars, feedback } = JSON.parse(await result.data.text());
