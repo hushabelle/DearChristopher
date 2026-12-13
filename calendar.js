@@ -1702,6 +1702,21 @@
     };
   }
 
+  function makeRatingSummary(stars, feedback) {
+    const summary = node("section", "advent-rating-summary");
+    summary.append(node("p", "advent-rating-summary-label", "Your rating"));
+    const row = node("div", "advent-rating-summary-stars");
+    row.setAttribute("aria-label", `${stars} out of 5 stars`);
+    for (let value = 1; value <= 5; value++) {
+      const star = node("span", value <= stars ? "is-filled" : "", "★");
+      star.setAttribute("aria-hidden", "true");
+      row.append(star);
+    }
+    summary.append(row);
+    if (feedback) summary.append(node("p", "advent-rating-summary-note", feedback));
+    return summary;
+  }
+
   function makeAdventRating(onSend, onContinue) {
     const form = node("form", "advent-rating");
     const stars = node("fieldset", "advent-stars");
@@ -1755,9 +1770,7 @@
         const message = node("p", "advent-rating-confirmation", feedback.value.trim()
           ? "Thank you! Your rating and note have been sent ♡"
           : "Thank you! Your rating has been sent ♡");
-        const summary = node("div", "advent-rating-summary");
-        summary.append(node("p", "", `Your rating: ${selected}/5 stars`));
-        if (feedback.value.trim()) summary.append(node("p", "", feedback.value.trim()));
+        const summary = makeRatingSummary(selected, feedback.value.trim());
         const next = node("button", "action", "Continue");
         next.type = "button";
         next.addEventListener("click", onContinue);
@@ -2134,10 +2147,7 @@
       const rating = await loadAdventRating(user.id);
       if (isLocked()) return;
       if (rating) {
-        const summary = node("section", "advent-rating-summary");
-        summary.append(node("p", "", `Your rating: ${rating.stars}/5 stars`));
-        if (rating.feedback) summary.append(node("p", "", rating.feedback));
-        content.append(summary);
+        content.append(makeRatingSummary(rating.stars, rating.feedback));
       }
     }
     let musicAnimation = null;

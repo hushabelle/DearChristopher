@@ -365,7 +365,17 @@ body.scratch-dialog-open {
   white-space: pre-wrap;
 }
 .advent-rating-summary p { margin: 0; }
-.advent-rating-summary p + p { margin-top: 8px; }
+.advent-rating-summary-label { font-weight: 700; }
+.advent-rating-summary-stars {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0;
+  color: #c9b99d;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+.advent-rating-summary-stars .is-filled { color: #c58a28; }
+.advent-rating-summary .advent-rating-summary-note { margin-top: 10px; }
 .advent-rating-actions {
   display: flex;
   align-items: center;
