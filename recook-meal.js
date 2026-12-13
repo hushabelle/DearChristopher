@@ -172,15 +172,23 @@ const recookMeal = (() => {
         feedback.classList.add("recook-success");
         feedback.textContent = recipe.name ? `You got it! ${recipe.name} is ready! 🎉` : "You got every ingredient! 🎉";
         completed.add(round);
+        const overlay = node("div", "recook-win-overlay");
+        overlay.append(
+          node("strong", "recook-win-heading", "You did it! ✨"),
+          node("p", "recook-win-message", recipe.name ? `${recipe.name} is ready!` : "You got every ingredient!"),
+        );
         if (completed.size === recipes.length) {
-          const next = node("button", "action recook-cook", "Open day 13");
+          const next = node("button", "action recook-win-open", "Open day 13");
           next.type = "button";
           next.addEventListener("click", onComplete);
-          cook.replaceWith(next);
-          next.focus();
+          overlay.append(next);
+          stage.append(overlay);
+          next.focus({ preventScroll: true });
         } else {
-          cook.remove();
+          overlay.append(node("p", "recook-win-message", "One dish to go!"));
+          stage.append(overlay);
         }
+        cook.remove();
       });
 
       station.append(steam, dish);

@@ -2216,7 +2216,7 @@ dialog .close { z-index: 2; }
   background: linear-gradient(145deg, #f2dcbf, #e5c8a5);
   box-shadow: inset 0 2px 8px #9c6f4533;
 }
-.climb-win-overlay {
+.climb-win-overlay, .recook-win-overlay {
   position: absolute;
   z-index: 3;
   inset: 0;
@@ -2230,10 +2230,15 @@ dialog .close { z-index: 2; }
   text-align: center;
   animation: climb-win-appear 400ms ease-out;
 }
-.climb-win-heading { font: 700 clamp(1.6rem, 7vw, 2.3rem) 'Playfair Display', Georgia, serif; }
-.climb-win-overlay .climb-open { background: #fff8e8; color: #185b43; }
+.recook-win-overlay { border-radius: inherit; }
+.climb-win-heading, .recook-win-heading { font: 700 clamp(1.6rem, 7vw, 2.3rem) 'Playfair Display', Georgia, serif; }
+.recook-win-message { margin: 8px 0 0; line-height: 1.4; }
+.climb-win-overlay .climb-open, .recook-win-overlay .recook-win-open { background: #fff8e8; color: #185b43; }
+.recook-win-open { margin-top: 14px; }
 .climb-win-overlay .climb-open:not(:disabled):hover,
-.climb-win-overlay .climb-open:not(:disabled):active {
+.climb-win-overlay .climb-open:not(:disabled):active,
+.recook-win-overlay .recook-win-open:not(:disabled):hover,
+.recook-win-overlay .recook-win-open:not(:disabled):active {
   background-color: #f2e4c8;
   color: #185b43;
 }
