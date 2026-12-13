@@ -163,7 +163,8 @@ const birthdayCrossword = (() => {
         complete(true);
       }
     });
-    board.append(heading, currentClue, grid, check, status, clues);
+    const message = node("p", "modal-message", "Hi sweet boy, I thought for your birthday I'd make this crossword filled with words and phrases that are special to us. I love how we bounce off each other and how easily we turn the silliest moments into our own inside jokes. All these clues remind me just how well we fit together, and how much fun we have being ourselves with each other");
+    board.append(heading, currentClue, grid, check, status, clues, message);
     activate(entries[0]);
     if (state.solved) complete(false);
     return { board, heading };
