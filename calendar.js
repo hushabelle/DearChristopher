@@ -357,6 +357,7 @@
     icon.setAttribute("aria-hidden", "true");
     const label = node("span", "day-13-pickup-caption", "Drag or tap");
     const caption = lock.querySelector(".day-13-lock-caption");
+    const lockLabel = lock.getAttribute("aria-label") || "Day 13, drop your key here";
     key.append(icon, label);
 
     let pickedUp = false;
@@ -387,6 +388,11 @@
     async function unlock() {
       if (key.disabled || !key.isConnected) return;
       key.disabled = true;
+      pickedUp = false;
+      key.setAttribute("aria-pressed", "false");
+      label.textContent = "Drag or tap";
+      lock.classList.remove("day-13-key-target");
+      lock.setAttribute("aria-label", lockLabel);
       caption.textContent = "Unlocked!";
       try {
         await onUnlock();
@@ -395,7 +401,7 @@
       } finally {
         if (key.isConnected) {
           key.disabled = false;
-          caption.textContent = pickedUp ? "Tap lock" : "Drop key";
+          caption.textContent = "Drop key";
         }
       }
     }
@@ -483,7 +489,7 @@
         opened = !!entry && !needsKey && (role === "organiser"
           ? previewedDays.has(day) && (!previewDate || available)
           : opens.some((x) => x.day === day));
-      const hasKey = day === 13 && role === "partner" && available && !opened;
+      const hasKey = day === 13 && role === "partner" && available;
       const signature = JSON.stringify([role, available, opened, entry, needsKey]);
       if (day === 13) birthdayUnlocked = opened;
       const existing = calendar.querySelector(`[data-day="${day}"]`);
@@ -497,7 +503,7 @@
       if ([4, 11, 18].includes(day)) b.classList.add("tall");
       if ([7, 16, 25].includes(day)) b.classList.add("large");
       if (available && !opened) b.classList.add("available");
-      if (opened) b.classList.add("opened");
+      if (opened && !hasKey) b.classList.add("opened");
       b.setAttribute(
         "aria-label",
         `December ${day}: ${needsKey ? "locked, waiting for your key" : hasKey ? "use your key" : opened ? "opened" : available ? "ready to open" : "not yet available"}`,
@@ -663,7 +669,8 @@
     const birthdayDoor = $("birthday-door");
     if (birthdayUnlocked && !birthdayDoor) {
       const door = birthdayCrossword.makeDoor(node, openBirthdayCrossword);
-      calendar.querySelector('[data-day="13"]').after(door);
+      const beforeBirthday = $("day-13-key") || calendar.querySelector('[data-day="13"]');
+      beforeBirthday.after(door);
     } else if (!birthdayUnlocked && birthdayDoor) {
       birthdayDoor.remove();
     }
