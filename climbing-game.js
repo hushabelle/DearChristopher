@@ -153,15 +153,14 @@ const climbingGame = (() => {
       }
       undo.textContent = `Undo (${undosRemaining} left)`;
       undo.disabled = !history.length || finished || !undosRemaining;
-      status.textContent = won ? 'You both made it to the top! ♡' : timedOut ? 'Time’s up! Restart and try again.' : !remaining ? (undosRemaining ? 'Out of moves! Undo or try again.' : 'Out of moves! Restart and try again.') : '';
+      status.textContent = timedOut && !won ? 'Time’s up! Restart and try again.' : !won && !remaining ? (undosRemaining ? 'Out of moves! Undo or try again.' : 'Out of moves! Restart and try again.') : '';
       if (won && !winOverlay) {
         winOverlay = node('div', 'climb-win-overlay');
         const heading = node('strong', 'climb-win-heading', 'You did it! ✨');
-        const message = node('p', 'climb-win-message', 'You both made it to the top! ♡');
         const next = node('button', 'action climb-open', 'Open day 14');
         next.type = 'button';
         next.addEventListener('click', onComplete);
-        winOverlay.append(heading, message, next);
+        winOverlay.append(heading, next);
         board.append(winOverlay);
         next.focus({ preventScroll: true });
       }

@@ -2218,8 +2218,12 @@ dialog .close { z-index: 2; }
   animation: climb-win-appear 400ms ease-out;
 }
 .climb-win-heading { font: 700 clamp(1.6rem, 7vw, 2.3rem) 'Playfair Display', Georgia, serif; }
-.climb-win-message { margin: 8px 0 4px; line-height: 1.4; }
 .climb-win-overlay .climb-open { background: #fff8e8; color: #185b43; }
+.climb-win-overlay .climb-open:not(:disabled):hover,
+.climb-win-overlay .climb-open:not(:disabled):active {
+  background-color: #f2e4c8;
+  color: #185b43;
+}
 @keyframes climb-win-appear {
   from { opacity: 0; transform: scale(.95); }
   to { opacity: 1; transform: scale(1); }
