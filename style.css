@@ -338,6 +338,24 @@ body.scratch-dialog-open {
 }
 .advent-star:focus-within { outline: 2px solid var(--wine); }
 .advent-star.filled { background: #ffedb2; color: #8b4d09; }
+.advent-feedback-label {
+  display: block;
+  margin-top: 16px;
+  font-weight: 700;
+}
+.advent-feedback {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid #c8a889;
+  border-radius: 9px;
+  background: #fffaf1;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+.advent-rating-confirmation { margin: 16px 0; }
 .advent-rating-actions {
   display: flex;
   align-items: center;
@@ -1857,6 +1875,7 @@ dialog[open]::backdrop {
 }
 
 .preview-controls .real-progress { margin-top: 7px; font-weight: 700; }
+.preview-controls #partner-rating { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 
 .spotify-player { width: 100%; min-width: 0; max-width: 100%; margin: 16px 0 8px; }

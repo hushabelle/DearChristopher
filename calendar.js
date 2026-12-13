@@ -1702,7 +1702,7 @@
     };
   }
 
-  function makeAdventRating(onSend, onSkip) {
+  function makeAdventRating(onSend, onContinue) {
     const form = node("form", "advent-rating");
     const stars = node("fieldset", "advent-stars");
     stars.setAttribute("aria-label", "Rate the calendar out of five stars");
@@ -1714,6 +1714,12 @@
     skip.type = "button";
     const status = node("p", "advent-rating-status");
     status.setAttribute("role", "status");
+    const feedbackLabel = node("label", "advent-feedback-label", "Leave a note for Anna (optional)");
+    const feedback = node("textarea", "advent-feedback");
+    feedback.rows = 3;
+    feedback.maxLength = 1000;
+    feedback.placeholder = "Tell me what you think…";
+    feedbackLabel.append(feedback);
     let selected = 0;
     const labels = [];
     const inputs = [];
@@ -1745,7 +1751,15 @@
       inputs.forEach((input) => { input.disabled = true; });
       status.textContent = "Sending your rating…";
       try {
-        await onSend(selected);
+        await onSend(selected, feedback.value.trim());
+        const message = node("p", "advent-rating-confirmation", feedback.value.trim()
+          ? "Thank you! Your rating and note have been sent ♡"
+          : "Thank you! Your rating has been sent ♡");
+        const next = node("button", "action", "Continue");
+        next.type = "button";
+        next.addEventListener("click", onContinue);
+        form.replaceChildren(message, next);
+        next.focus();
       } catch {
         status.textContent = "Couldn’t send your rating. Try again or skip.";
         submit.disabled = false;
@@ -1753,9 +1767,9 @@
         inputs.forEach((input) => { input.disabled = false; });
       }
     });
-    skip.addEventListener("click", onSkip);
+    skip.addEventListener("click", onContinue);
     actions.append(submit, skip);
-    form.append(stars, actions, status);
+    form.append(stars, feedbackLabel, actions, status);
     return form;
   }
 
@@ -1764,8 +1778,9 @@
     try {
       const result = await client.storage.from("calendar-media").download(adventRatingPath(accountId));
       if (result.error) return null;
-      const { stars } = JSON.parse(await result.data.text());
-      return Number.isInteger(stars) && stars >= 1 && stars <= 5 ? stars : null;
+      const { stars, feedback } = JSON.parse(await result.data.text());
+      return Number.isInteger(stars) && stars >= 1 && stars <= 5
+        ? { stars, feedback: typeof feedback === "string" ? feedback : "" } : null;
     } catch {
       return null;
     }
@@ -1773,12 +1788,18 @@
 
   async function showPartnerRating() {
     const display = $("partner-rating");
-    const opener = opens.find((door) => door.day === 13);
+    const opener = opens.find((door) => door.day === 13) || opens[0];
     display.hidden = true;
-    if (!opener) return;
-    const stars = await loadAdventRating(opener.opened_by);
-    if (role !== "organiser" || stars === null) return;
-    display.textContent = `${CALENDAR_CONFIG.recipient}’s calendar rating: ${stars}/5 stars`;
+    let rating = opener ? await loadAdventRating(opener.opened_by) : null;
+    if (!rating && !opener) {
+      const folders = await client.storage.from("calendar-media").list("uploads");
+      for (const folder of folders.data || []) {
+        rating = await loadAdventRating(folder.name);
+        if (rating) break;
+      }
+    }
+    if (role !== "organiser" || rating === null) return;
+    display.textContent = `${CALENDAR_CONFIG.recipient}’s calendar rating: ${rating.stars}/5 stars${rating.feedback ? ` — ${rating.feedback}` : ""}`;
     display.hidden = false;
   }
 
@@ -1790,14 +1811,16 @@
         remember();
         resolve(proceed);
       }
-      const form = makeAdventRating(async (stars) => {
+      const form = makeAdventRating(async (stars, feedback) => {
         if (accountId) {
-          const data = new Blob([JSON.stringify({ stars })], { type: "application/json" });
+          const data = new Blob([JSON.stringify({ stars, feedback })], { type: "application/json" });
           const result = await client.storage.from("calendar-media")
             .upload(adventRatingPath(accountId), data, { upsert: false });
-          if (result.error && await loadAdventRating(accountId) === null) throw result.error;
+          if (result.error) {
+            const saved = await loadAdventRating(accountId);
+            if (!saved || saved.stars !== stars || saved.feedback !== feedback) throw result.error;
+          }
         }
-        if (form.isConnected && dialog.open) finish(true);
       }, () => finish(true));
       const title = node("h2", "modal-title", "Are you enjoying your advent calendar?");
       title.id = "dialog-title";
