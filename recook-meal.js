@@ -173,7 +173,7 @@ const recookMeal = (() => {
         feedback.textContent = recipe.name ? `You got it! ${recipe.name} is ready! 🎉` : "You got every ingredient! 🎉";
         completed.add(round);
         if (completed.size === recipes.length) {
-          const next = node("button", "action recook-cook", "Open your surprise");
+          const next = node("button", "action recook-cook", "Open day 13");
           next.type = "button";
           next.addEventListener("click", onComplete);
           cook.replaceWith(next);

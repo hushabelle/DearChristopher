@@ -1849,7 +1849,7 @@
         dialog.removeEventListener("close", onClose);
         resolve(proceed);
       }
-      const title = node("h2", "modal-title", "Recook our meal");
+      const title = node("h2", "modal-title", "Recook our meals");
       title.id = "dialog-title";
       title.tabIndex = -1;
       const game = recookMeal.create({
