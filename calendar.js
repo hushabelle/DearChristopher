@@ -682,6 +682,11 @@
     } else if (!birthdayUnlocked && birthdayDoor) {
       birthdayDoor.remove();
     }
+    const daySixteen = calendar.querySelector('[data-day="16"]');
+    const dayEighteen = calendar.querySelector('[data-day="18"]');
+    if (daySixteen && dayEighteen && dayEighteen.nextElementSibling !== daySixteen) {
+      dayEighteen.after(daySixteen);
+    }
   }
   async function signed(path) {
     const r = await client.storage
