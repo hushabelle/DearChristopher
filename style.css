@@ -1908,6 +1908,20 @@ dialog[open]::backdrop {
   line-clamp: 2;
   font: 700 .85rem/1.15 Georgia, serif;
 }
+.door[data-day="13"] .video-caption {
+  inset: 8px 24% auto;
+  flex-direction: row;
+  gap: 5px;
+  padding: 0;
+  background: transparent;
+  text-shadow: 0 1px 4px #1e1115;
+}
+.door[data-day="13"] .video-play-icon {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  font-size: .65rem;
+}
 
 .preview-controls .real-progress { margin-top: 7px; font-weight: 700; }
 .preview-controls #partner-rating { white-space: pre-wrap; overflow-wrap: anywhere; }
