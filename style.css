@@ -2203,6 +2203,27 @@ dialog .close { z-index: 2; }
   background: linear-gradient(145deg, #f2dcbf, #e5c8a5);
   box-shadow: inset 0 2px 8px #9c6f4533;
 }
+.climb-win-overlay {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #185b43e8;
+  color: #fff9e9;
+  text-align: center;
+  animation: climb-win-appear 400ms ease-out;
+}
+.climb-win-heading { font: 700 clamp(1.6rem, 7vw, 2.3rem) 'Playfair Display', Georgia, serif; }
+.climb-win-message { margin: 8px 0 4px; line-height: 1.4; }
+.climb-win-overlay .climb-open { background: #fff8e8; color: #185b43; }
+@keyframes climb-win-appear {
+  from { opacity: 0; transform: scale(.95); }
+  to { opacity: 1; transform: scale(1); }
+}
 .climb-route { position: absolute; height: 0; border-top: 2px solid #a3806980; transform-origin: left center; pointer-events: none; }
 .climb-route-boost { border-top: 3px dashed #b9782f; }
 .climb-hold {
