@@ -10,7 +10,7 @@ const pianoMemory = (() => {
     const keyboard = node('div', 'piano-memory-keys');
     keyboard.setAttribute('role', 'group');
     keyboard.setAttribute('aria-label', 'Piano keys');
-    const keys = Array.from({ length: 6 }, (_, index) => {
+    const keys = Array.from({ length: 5 }, (_, index) => {
       const key = node('button', 'piano-memory-key');
       key.type = 'button';
       key.disabled = true;
