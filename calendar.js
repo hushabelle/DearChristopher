@@ -2002,6 +2002,26 @@
     });
   }
 
+  function playDayFifteenPiano() {
+    return new Promise((resolve) => {
+      const onClose = () => finish(false);
+      function finish(proceed) {
+        dialog.removeEventListener("close", onClose);
+        game.destroy();
+        resolve(proceed);
+      }
+      const title = node("h2", "modal-title", "Remember the keys");
+      title.id = "dialog-title";
+      title.tabIndex = -1;
+      const game = pianoMemory.create({ node, onComplete: () => finish(true) });
+      content.replaceChildren(node("p", "modal-tag", "December 15"), title, game.element);
+      content.scrollTop = 0;
+      dialog.addEventListener("close", onClose, { once: true });
+      if (!dialog.open) dialog.showModal();
+      title.focus();
+    });
+  }
+
   function openBirthdayCrossword() {
     if (doorOpening || dialog.open) return;
     if (role === "partner" && dayThirteenKeyStatus !== "key") return;
@@ -2117,6 +2137,12 @@
     }
     if (day === 14) {
       if (!await playDayFourteenClimb()) return;
+      interludeShown = true;
+      if (!dialog.open) return;
+      content.replaceChildren();
+    }
+    if (day === 15) {
+      if (!await playDayFifteenPiano()) return;
       interludeShown = true;
       if (!dialog.open) return;
       content.replaceChildren();
