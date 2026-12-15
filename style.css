@@ -2379,3 +2379,25 @@ dialog .close { z-index: 2; }
   text-align: center;
   font: 700 21px/1.3 Georgia, serif;
 }
+
+/* A postal stripe for the Day 16 delivery game. */
+#surprise:has(.delivery-game-frame)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  height: 7px;
+  border-radius: 0 0 3px 3px;
+  background: repeating-linear-gradient(
+    125deg,
+    #983b46 0 13px,
+    #fff6e2 13px 24px,
+    #375b54 24px 37px,
+    #fff6e2 37px 48px
+  );
+}
+#surprise:has(.delivery-game-frame) .modal-tag,
+#surprise:has(.delivery-game-frame) .modal-title {
+  color: #812d38;
+}
