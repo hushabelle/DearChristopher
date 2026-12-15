@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if (new URLSearchParams(location.search).has("embedded")) document.documentElement.classList.add("embedded");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Special delivery · December 16</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--red:#812d38;--ink:#342e27;--green:#285744;--line:#d5c9ae}
+body{margin:0;min-height:100vh;background:#eee8da;color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding:clamp(8px,3vh,32px) 10px}
+main{max-width:526px;margin:auto;background:#fffaf0;border:1px solid var(--line);box-shadow:0 12px 38px #53472b22;border-radius:20px;overflow:hidden}
+main:before{content:"";display:block;height:7px;background:repeating-linear-gradient(125deg,#983b46 0 13px,#fff6e2 13px 24px,#375b54 24px 37px,#fff6e2 37px 48px)}
+article{padding:clamp(14px,4vw,24px)}
+header small{font:700 11px/1.2 system-ui;letter-spacing:.17em;text-transform:uppercase;color:var(--red)}
+h1,h2{color:var(--red);font:700 clamp(30px,6vw,42px)/1.1 Georgia,serif;margin:5px 0 8px}
+p{margin:0 0 12px}.brief{font-size:14px}
+.dashboard,.tools,.actions,.key{display:flex;align-items:center;gap:8px}.dashboard{justify-content:space-between;margin:14px 0 6px;font-size:13px;font-weight:700}
+#wall{position:relative;isolation:isolate;aspect-ratio:1;border:2px solid #887d61;border-radius:12px;overflow:hidden;background:#d9dfbe}
+#map,#spots{position:absolute;inset:0;width:100%;height:100%}#spots{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr)}
+button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #b45c12;outline-offset:2px}
+.spot{background:transparent;border:none;border-radius:10px}.spot:focus-visible{outline-offset:-4px}
+#van{position:absolute;pointer-events:none;left:90%;top:90%;transform:translate(-50%,-50%);line-height:1;font-size:clamp(21px,6vw,32px);filter:drop-shadow(0 2px 1px #322b2766);transition:left .36s linear,top .36s linear}
+.key{justify-content:space-between;font-size:12px;margin:5px 2px 13px}.tools{flex-wrap:wrap}.tools button,.sub{background:#fffaf0;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-weight:650}.tools button[aria-pressed=true]{background:#f7e3b8;border-color:#a56522;box-shadow:inset 0 0 0 1px #a56522}
+.tools button:disabled,.sub:disabled{opacity:.44;cursor:default}
+#tip{font-size:13px;margin-top:8px;color:#5f5245}
+.actions{justify-content:space-between;margin-top:8px}
+.primary{border:none;background:var(--green);color:white;border-radius:24px;font-weight:700;padding:11px 20px}.primary:disabled{opacity:.55}
+#parcel{position:absolute;inset:0;background:#164a3eea;color:white;display:grid;place-content:center;text-align:center;padding:20px}
+#parcel[hidden]{display:none}#parcel h2{color:white}#parcel .primary{background:#fff3d8;color:#244939;margin:auto}#parcel .icon{font-size:52px}
+@media(max-width:420px){article{padding:12px}.dashboard{margin-top:8px}.brief,#tip{margin-bottom:7px}.key{margin-bottom:8px}.tools button,.sub{padding:8px 10px}}
+html.embedded body{padding:0;min-height:0;background:transparent}
+html.embedded main{border:0;box-shadow:none;border-radius:0;background:transparent;overflow:visible}
+html.embedded main:before,html.embedded header{display:none}
+html.embedded article{padding:0}
+</style>
+</head>
+<body><main><article>
+<header><small>December 16</small><h1>Special delivery</h1></header>
+<p class="brief">Collect the parcel and deliver it to the house using 14 fuel. Some roads are already built. Each block costs one fuel.</p>
+<div class="dashboard"><span id="fuel"></span><span id="cargo"></span></div>
+<div id="wall">
+<canvas id="map" width="720" height="720" aria-hidden="true"></canvas>
+<div id="spots" role="group" aria-label="Road gaps, numbered by row and column"></div>
+<span id="van" aria-hidden="true">🚚</span>
+<section id="parcel" hidden aria-live="polite"><div class="icon">📦</div><h2 id="endTitle">Special delivery!</h2><p id="endText">One parcel on your doorstep.</p><button class="primary" id="unwrap">Open the parcel</button><button class="primary" id="open-day" hidden>Open day 16</button></section>
+</div>
+<div class="key"><span>🚚 Depot</span><span>📦 Parcel</span><span>🏡 House</span></div>
+<div class="tools" aria-label="Road pieces"><button id="straight"></button><button id="bend"></button></div>
+<p id="tip" role="status">Choose a road, then tap a dashed space. Tap a placed road to rotate it.</p>
+<div class="actions"><button class="primary" id="send">Send the van</button><button class="sub" id="restart">Start over</button></div>
+</article></main>
+<script>
+"use strict";
+const SIZE=6, START=34, POST=2, HOME=30, BUDGET=14;
+const fixed={
+  2:[1,2],4:[2,3],7:[1,2],10:[0,3],12:[1,2],14:[1,2],18:[0,1],20:[0,1],
+  22:[1,3],23:[2,3],24:[1,2],26:[2,3],27:[0,1],
+  29:[0,3],30:[0],34:[0]
+};
+const gaps=[3,8,9,13,15,19,21,25,28];
+const stock={straight:5,bend:6};
+const compass=["north","east","south","west"];
+const ports={straight:[[1,3],[0,2]],bend:[[0,1],[1,2],[2,3],[3,0]]};
+function roadAt(cell,layout){
+  const piece=layout[cell];
+  return piece ? ports[piece.kind][piece.turn] : fixed[cell];
+}
+function neighbour(i,d){
+  const r=Math.floor(i/SIZE)+[-1,0,1,0][d],c=i%SIZE+[0,1,0,-1][d];
+  return r<0||r>=SIZE||c<0||c>=SIZE ? -1 : r*SIZE+c;
+}
+function drive(layout){
+  const stops=[START];let cell=START,dir=0,loaded=false;
+  for(let fuel=BUDGET;fuel>0;fuel--){
+    const next=neighbour(cell,dir),entry=(dir+2)%4,road=roadAt(next,layout);
+    if(!road?.includes(entry))return {stops,reason:"road",next};
+    stops.push(next);cell=next;
+    if(cell===POST)loaded=true;
+    if(cell===HOME)return {stops,reason:loaded?"won":"empty"};
+    dir=road.find(d=>d!==entry);
+  }
+  return {stops,reason:"fuel"};
+}
+const el=id=>document.getElementById(id);
+const ctx=el("map").getContext("2d");
+let layout={},selected=null,busy=false,finished=false,timer,trail=[],failedAt=-1;
+const spots=new Map();
+for(const i of gaps){
+  const b=document.createElement("button");b.className="spot";
+  b.style.gridColumn=i%SIZE+1;b.style.gridRow=Math.floor(i/SIZE)+1;
+  b.onclick=()=>edit(i);el("spots").append(b);spots.set(i,b);
+}
+function edit(i){
+  if(busy||finished)return;
+  const old=layout[i];
+  if(!old&&!selected){
+    el("tip").textContent="Choose Straight or Bend, then tap a dashed space.";
+    return;
+  }
+  if(old&&(!selected||old.kind===selected)){
+    layout[i]={...old,turn:(old.turn+1)%ports[old.kind].length};
+  }else{
+    const left=stock[selected]-Object.values(layout).filter(p=>p.kind===selected).length;
+    if(!left){
+      el("tip").textContent="No "+selected+" pieces left. Choose the other shape to swap a piece.";
+      return;
+    }
+    layout[i]={kind:selected,turn:0};
+  }
+  trail=[];failedAt=-1;
+  positionVan(START);dashboard(BUDGET,false);refresh();
+  el("tip").textContent="Tap a matching road to rotate it. Choose the other shape to swap it.";
+
+}
+function dashboard(fuel,loaded){
+  el("fuel").textContent="Fuel  "+fuel+" / "+BUDGET;
+  el("cargo").textContent=loaded?"📦 Parcel collected":"📦 Parcel to collect";
+}
+function positionVan(i){
+  el("van").style.left=((i%SIZE+.5)*100/SIZE)+"%";el("van").style.top=((Math.floor(i/SIZE)+.5)*100/SIZE)+"%";
+}
+const T=120;
+function render(){
+  ctx.clearRect(0,0,720,720);
+  const ends=[[60,0],[120,60],[60,120],[0,60]];
+  for(let i=0;i<36;i++){
+    ctx.save();ctx.translate(i%SIZE*T,Math.floor(i/SIZE)*T);
+    ctx.fillStyle=(i+Math.floor(i/SIZE))%3===0?"#d5dcc0":"#dfe3ca";ctx.fillRect(0,0,T,T);
+    ctx.strokeStyle="#c3c9ad";ctx.lineWidth=1;ctx.strokeRect(.5,.5,T-1,T-1);
+    const gap=gaps.includes(i),road=roadAt(i,layout);
+    if(gap){
+      ctx.fillStyle="#f5e6bf";ctx.fillRect(3,3,114,114);
+      ctx.strokeStyle=failedAt===i?"#a63832":"#997747";ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.strokeRect(6,6,108,108);ctx.setLineDash([]);
+    }
+    if(road){
+      const a=ends[road[0]],b=road.length===2?ends[road[1]]:[60,60];
+      ctx.beginPath();ctx.moveTo(...a);ctx.quadraticCurveTo(60,60,...b);
+      for(const [width,color] of [[37,"#a79c86"],[32,"#676867"],[2.5,"#f8e6b4"]]){
+        ctx.lineWidth=width;ctx.strokeStyle=color;ctx.setLineDash(width<3?[9,8]:[]);ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }else if(gap){
+      ctx.fillStyle="#9b794f";ctx.textAlign="center";ctx.font="34px Georgia";ctx.fillText("+",60,72);
+    }else{
+      ctx.fillStyle="#899b78";
+      for(const [x,y] of [[37,70],[83,52],[95,99]]){
+        ctx.fillStyle="#987e60";ctx.fillRect(x-2,y,5,11);
+        ctx.fillStyle="#859d76";ctx.beginPath();ctx.moveTo(x,y-23);ctx.lineTo(x+13,y+3);ctx.lineTo(x-13,y+3);ctx.fill();
+      }
+    }
+    if(i===POST||i===HOME||i===START){
+      ctx.font="46px system-ui";ctx.textAlign="center";ctx.fillText(i===POST?"📦":i===HOME?"🏡":"⚑",60,73);
+    }
+    if(trail.includes(i)){
+      ctx.fillStyle="#d89a29";ctx.beginPath();ctx.arc(60,93,5,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+function refresh(){
+  for(const kind of Object.keys(stock)){
+    const left=stock[kind]-Object.values(layout).filter(p=>p.kind===kind).length,b=el(kind);
+    b.textContent=(kind==="straight"?"━  Straight":"┗  Bend")+" × "+left;
+    b.disabled=busy||finished;b.setAttribute("aria-pressed",String(selected===kind));
+  }
+  for(const [i,b] of spots){
+    const road=roadAt(i,layout);
+    b.setAttribute("aria-label","Row "+(Math.floor(i/SIZE)+1)+", column "+(i%SIZE+1)+", "+(road?road.map(d=>compass[d]).join(" to "):"empty road gap"));
+    b.disabled=busy||finished;
+  }
+  el("send").disabled=busy||finished;
+  render();
+}
+for(const kind of Object.keys(stock))el(kind).onclick=()=>{
+  selected=selected===kind?null:kind;refresh();
+  el("tip").textContent=selected?"Tap spaces to place "+kind+" roads. Tap a matching road to rotate it.":"Tap a road to rotate it.";
+};
+function reset(){
+  clearTimeout(timer);layout={};selected=null;trail=[];failedAt=-1;busy=false;finished=false;
+  el("parcel").hidden=true;el("unwrap").hidden=false;el("open-day").hidden=true;el("endTitle").textContent="Special delivery!";
+  el("endText").textContent="One parcel on your doorstep.";
+  el("tip").textContent="Choose a road, then tap a dashed space. Tap a placed road to rotate it.";
+  positionVan(START);dashboard(BUDGET,false);refresh();
+}
+el("restart").onclick=reset;
+el("send").onclick=()=>{
+  if(busy||finished)return;
+  
+  if(Object.keys(layout).length<gaps.length){el("tip").textContent="Fill all nine spaces before sending the van.";return}
+  busy=true;selected=null;trail=[];failedAt=-1;
+  const trip=drive(layout);let step=0,loaded=false;
+  positionVan(START);dashboard(BUDGET,false);el("tip").textContent="Off to collect the parcel…";refresh();
+  function advance(){
+    if(step<trip.stops.length-1){
+      const cell=trip.stops[++step];trail.push(cell);
+      if(cell===POST){loaded=true;el("tip").textContent="Parcel collected!";}
+      positionVan(cell);dashboard(BUDGET-step,loaded);render();timer=setTimeout(advance,450);return;
+    }
+    busy=false;finished=trip.reason==="won";failedAt=trip.next??-1;
+    if(finished){el("parcel").hidden=false;el("unwrap").focus();el("tip").textContent="Delivered in "+step+" blocks.";}
+    else el("tip").textContent={
+      road:"Roads don’t join here. Check the next connection and try again.",
+      fuel:"Out of fuel! Find a shorter route through the post office.",
+      empty:"Right address, empty van! Collect the parcel first."
+    }[trip.reason];
+    refresh();
+  }
+  timer=setTimeout(advance,500);
+};
+el("unwrap").onclick=()=>{
+  el("endTitle").textContent="One last delivery instruction…";
+  el("endText").textContent="Close your eyes and hold out your hands, cutie ♡";
+  el("unwrap").hidden=true;
+  if (document.documentElement.classList.contains("embedded")) el("open-day").hidden=false;
+};
+el("open-day").onclick=()=>window.parent.postMessage({type:"delivery-complete"},location.origin==="null"?"*":location.origin);
+if (document.documentElement.classList.contains("embedded")) {
+  const reportHeight=()=>window.parent.postMessage({type:"delivery-height",height:document.body.scrollHeight},location.origin==="null"?"*":location.origin);
+  new ResizeObserver(reportHeight).observe(document.querySelector("main"));
+  window.addEventListener("load",reportHeight);
+}
+reset();
+</script></body></html>

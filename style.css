@@ -2330,3 +2330,10 @@ dialog .close { z-index: 2; }
 .piano-memory-secondary { border: 1px solid #d2bea0; background: transparent; color: #f9eddb; }
 .piano-memory-actions [hidden] { display: none; }
 @media (max-width: 380px) { .piano-memory-panel { padding: 16px 8px; } }
+
+.delivery-game-frame {
+  display: block;
+  width: 100%;
+  height: 760px;
+  border: 0;
+}
