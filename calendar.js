@@ -527,9 +527,12 @@
           b.append(bow);
         }
       } else {
-        if (day === 16) {
+        if (day === 3 || day === 16) {
           const label = node("span", "door-label");
-          label.append(node("span", "icon", "🚚"), node("span", "", "Special delivery"));
+          label.append(
+            node("span", "icon", day === 3 ? "✦" : "🚚"),
+            node("span", "", day === 3 ? "A little word search" : "Special delivery"),
+          );
           b.append(label);
           const image = new Image();
           image.onload = () => {
@@ -537,7 +540,7 @@
             b.style.backgroundImage = `url(${JSON.stringify(image.src)})`;
             b.classList.add("has-image");
           };
-          signed("surprises/16/thumbnail.png")
+          signed(`surprises/${day}/thumbnail.png`)
             .then((url) => { image.src = url; })
             .catch(() => {});
         } else if (day === 12) {
@@ -547,10 +550,6 @@
         } else if (day === 5) {
           const label = node("span", "door-label");
           label.append(node("span", "icon", "✧"), node("span", "", "Crack the code"));
-          b.append(label);
-        } else if (day === 3) {
-          const label = node("span", "door-label");
-          label.append(node("span", "icon", "✦"), node("span", "", "A little word search"));
           b.append(label);
         } else if (entry?.type === "song") {
           b.classList.add("song-tile");
@@ -655,7 +654,7 @@
           b.append(node("span", "day-14-image-title", title));
           b.setAttribute("aria-label", `December 14: opened, ${title}`);
         }
-        if (day !== 12 && day !== 16 && entry?.type === "image" && entry.media_path) {
+        if (day !== 3 && day !== 12 && day !== 16 && entry?.type === "image" && entry.media_path) {
           signed(entry.media_path)
             .then((url) => {
               b.style.backgroundImage = `url(${JSON.stringify(url)})`;
