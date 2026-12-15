@@ -2133,7 +2133,7 @@
       title.tabIndex = -1;
       const frame = node("iframe", "delivery-game-frame");
       frame.title = "Special delivery game";
-      frame.src = "delivery-game.html?embedded=1&v=20261215-3";
+      frame.src = "delivery-game.html?embedded=1&v=20261215-4";
       function finish(proceed) {
         dialog.removeEventListener("close", onClose);
         window.removeEventListener("message", onMessage);
