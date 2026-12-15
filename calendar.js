@@ -534,14 +534,27 @@
             node("span", "", day === 3 ? "A little word search" : "Special delivery"),
           );
           b.append(label);
-          if (day === 16) {
-            b.append(node("span", "day-16-image-title", entry.title || "Special delivery"));
-          }
           const image = new Image();
           image.onload = () => {
             if (!b.isConnected) return;
             b.style.backgroundImage = `url(${JSON.stringify(image.src)})`;
             b.classList.add("has-image");
+            if (day === 16) {
+              const title = node("span", "day-16-image-title", entry.title?.trim() || "Special delivery");
+              Object.assign(title.style, {
+                position: "absolute",
+                display: "block",
+                zIndex: "3",
+                top: "67%",
+                left: "10%",
+                right: "10%",
+                color: "#fff8e8",
+                font: "700 .9rem/1.15 Georgia, serif",
+                textAlign: "center",
+                textShadow: "0 1px 4px #1e1115, 0 1px 2px #1e1115",
+              });
+              b.append(title);
+            }
           };
           signed(`surprises/${day}/thumbnail.png`)
             .then((url) => { image.src = url; })
