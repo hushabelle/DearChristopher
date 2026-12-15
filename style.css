@@ -2337,3 +2337,16 @@ dialog .close { z-index: 2; }
   height: 760px;
   border: 0;
 }
+
+.day-16-image-title { display: none; }
+.door.has-image .day-16-image-title {
+  position: absolute;
+  z-index: 2;
+  top: 67%;
+  left: 12%;
+  right: 12%;
+  color: #fff8e8;
+  font: 700 .9rem/1.15 Georgia, serif;
+  text-align: center;
+  text-shadow: 0 1px 4px #1e1115, 0 1px 2px #1e1115;
+}

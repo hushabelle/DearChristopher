@@ -534,6 +534,9 @@
             node("span", "", day === 3 ? "A little word search" : "Special delivery"),
           );
           b.append(label);
+          if (day === 16) {
+            b.append(node("span", "day-16-image-title", entry.title || "Special delivery"));
+          }
           const image = new Image();
           image.onload = () => {
             if (!b.isConnected) return;
