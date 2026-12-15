@@ -2340,18 +2340,7 @@ dialog .close { z-index: 2; }
 
 .lucky-tickets { gap: 16px; }
 .lucky-ticket {
-  padding: 12px;
-  border: 2px solid #cc9f57;
-  border-radius: 15px;
-  background: #8f3540;
-}
-.lucky-ticket:nth-child(2) { background: #2d6a53; }
-.lucky-ticket:nth-child(3) { background: #2e385f; }
-.lucky-ticket-header {
-  padding: 1px 5px 9px;
-  color: #fff0cb;
-  font: 700 11px Georgia, serif;
-  letter-spacing: .12em;
+  min-width: 0;
 }
 .lucky-ticket .scratch-card-surface {
   aspect-ratio: 12 / 5;
@@ -2369,10 +2358,10 @@ dialog .close { z-index: 2; }
   font: 700 23px/1.15 Georgia, serif;
 }
 .lucky-ticket-prize p { margin: 0; font-size: 13px; }
-.lucky-ticket .scratch-card-reveal,
-.lucky-ticket .scratch-card-status {
-  color: #fff0cb;
+.lucky-ticket .scratch-card-reveal {
+  color: #825650;
 }
+.lucky-ticket .scratch-card-status[hidden] { display: none; }
 .lucky-ticket-video {
   display: block;
   width: 100%;
@@ -2383,7 +2372,7 @@ dialog .close { z-index: 2; }
 }
 .lucky-ticket-video[hidden],
 .lucky-ticket-video-status[hidden] { display: none; }
-.lucky-ticket-video-status { color: #fff0cb; font-size: .85rem; }
+.lucky-ticket-video-status { color: #825650; font-size: .85rem; }
 .lucky-tickets-finale {
   margin: 4px 0 0;
   color: #7d343c;

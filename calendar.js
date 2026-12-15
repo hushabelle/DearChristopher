@@ -1676,11 +1676,11 @@
     }
     function ticket(number, contents, onReveal = () => {}) {
       const wrapper = node("section", "lucky-ticket");
-      wrapper.append(node("div", "lucky-ticket-header", "LUCKY YOU  ✦  ✦  ✦"));
       const card = makeScratchCard(contents, number, (firstReveal) => {
         onReveal(firstReveal);
         updateFinale();
       }, saved, 300);
+      card.querySelector(".scratch-card-status").hidden = true;
       wrapper.append(card);
       cards.append(wrapper);
       return card;
