@@ -2200,7 +2200,7 @@ dialog::before {
   inset: 0;
   z-index: 0;
   border-radius: inherit;
-  background: #faf6ea;
+  background: #fffaf0;
   box-shadow: 0 20px 80px #32151b66;
   pointer-events: none;
 }
@@ -2381,13 +2381,15 @@ dialog .close { z-index: 2; }
 }
 
 /* A postal stripe for the Day 16 delivery game. */
-#surprise:has(.delivery-game-frame)::before {
+#surprise:has(.delivery-game-frame)::after {
   content: "";
   position: absolute;
   top: 0;
   left: 20px;
   right: 20px;
   height: 7px;
+  z-index: 2;
+  pointer-events: none;
   border-radius: 0 0 3px 3px;
   background: repeating-linear-gradient(
     125deg,
