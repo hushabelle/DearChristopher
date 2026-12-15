@@ -37,6 +37,7 @@
   const adventRatingSeen = new Set();
   const daySevenSolved = { organiser: false, partner: false };
   const dayTenScratched = { organiser: new Set(), partner: new Set() };
+  const daySeventeenScratched = { organiser: new Set(), partner: new Set() };
   let scratchPageScroll = null;
   const wordSearchRows = ["UYUOYYUSCMR", "HLORZAKDMPI", "NLZHSHARODH", "IOOOETMHARE", "ZHYZCLDIULL", "HEPLMYSHALO", "TEIVVYRINLC", "RTIILUTNIYV", "DAHCHLHMSPN", "UKIHDHEHZDT", "PSIZADCINIS"];
   const wordSearchWords = ["RUHRUH", "DAISY", "HOLLY", "IVY", "SKATE", "MILO"];
@@ -1522,7 +1523,7 @@
     document.body.style.removeProperty("--scratch-scroll-left");
     window.scrollTo(x, y);
   }
-  function makeScratchCard(revealedContent, cardNumber, onReveal = () => {}) {
+  function makeScratchCard(revealedContent, cardNumber, onReveal = () => {}, saved = dayTenScratched[role]) {
     const card = node("section", "scratch-card");
     card.setAttribute("aria-label", `Scratch card ${cardNumber}`);
     const surface = node("div", "scratch-card-surface");
@@ -1537,19 +1538,19 @@
     revealButton.setAttribute("aria-label", `Reveal scratch card ${cardNumber}`);
     const status = node("p", "scratch-card-status", "Scratch to reveal, or use the reveal button.");
     status.setAttribute("role", "status");
-    const saved = dayTenScratched[role];
     let revealed = saved.has(cardNumber);
     let scratching = false;
     let context = null;
     function reveal() {
       if (revealed && cover.hidden) return;
+      const firstReveal = !revealed;
       revealed = true;
       saved.add(cardNumber);
       cover.hidden = true;
       revealButton.hidden = true;
       contents.removeAttribute("aria-hidden");
       status.textContent = "Revealed! ♡";
-      onReveal();
+      onReveal(firstReveal);
     }
     function point(event) {
       const rect = cover.getBoundingClientRect();
@@ -1650,6 +1651,81 @@
     }
     return { element: cards, loadImage };
   }
+  function makeDaySeventeenScratchCards(entry) {
+    const cards = node("div", "scratch-cards lucky-tickets");
+    const saved = daySeventeenScratched[role];
+    const finale = node("p", "lucky-tickets-finale", "Three prizes for my lucky boy ♡");
+    finale.hidden = true;
+    const video = node("video", "lucky-ticket-video");
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.hidden = true;
+    const videoStatus = node("p", "lucky-ticket-video-status", "Loading your video…");
+    videoStatus.hidden = true;
+    let playWhenReady = false;
+
+    function updateFinale() {
+      finale.hidden = saved.size < 3;
+    }
+    function prize(icon, title, message) {
+      const result = node("div", "lucky-ticket-prize");
+      result.append(node("span", "lucky-ticket-icon", icon), node("h3", "", title));
+      if (message) result.append(node("p", "", message));
+      return result;
+    }
+    function ticket(number, contents, onReveal = () => {}) {
+      const wrapper = node("section", "lucky-ticket");
+      wrapper.append(node("div", "lucky-ticket-header", "LUCKY YOU  ✦  ✦  ✦"));
+      const card = makeScratchCard(contents, number, (firstReveal) => {
+        onReveal(firstReveal);
+        updateFinale();
+      }, saved);
+      wrapper.append(card);
+      cards.append(wrapper);
+      return card;
+    }
+    ticket(1, prize("🪙", "You’ve won $$!", "Please redeem from your adoring girlfriend ♡"));
+    ticket(2, prize("💋", "You’ve won a kiss!", "Please redeem from your adoring girlfriend ♡"));
+    const videoCard = ticket(3, prize("🎬", "A little moment of us ♡"), (firstReveal) => {
+      video.hidden = false;
+      videoStatus.hidden = Boolean(video.src);
+      if (firstReveal) {
+        if (video.src) video.play().catch(() => {});
+        else playWhenReady = true;
+      }
+    });
+    videoCard.append(video, videoStatus);
+    cards.append(finale);
+    updateFinale();
+
+    async function loadVideo() {
+      try {
+        let path = entry.type === "video" ? entry.media_path : null;
+        if (!path) {
+          const result = await client.from("calendar_media")
+            .select("path").eq("day", 17).eq("kind", "video").order("position").limit(1);
+          if (result.error) throw result.error;
+          path = result.data?.[0]?.path;
+        }
+        if (!path) throw new Error("No video configured");
+        const url = await signed(path);
+        if (!cards.isConnected) return;
+        video.src = url;
+        videoStatus.hidden = true;
+        if (playWhenReady && dialog.open) video.play().catch(() => {});
+        playWhenReady = false;
+      } catch {
+        if (cards.isConnected) videoStatus.textContent = "The video couldn’t be loaded. Please close and try again.";
+      }
+    }
+    video.addEventListener("error", () => {
+      videoStatus.textContent = "The video couldn’t be played. Please close and try again.";
+      videoStatus.hidden = false;
+    });
+    return { element: cards, loadVideo };
+  }
+
   function makeSongSwap() {
     const section = node("section", "song-swap");
     const actual = node("div", "song-swap-response");
@@ -2246,6 +2322,18 @@
       cards.loadImage();
       return;
     }
+    if (day === 17) {
+      content.append(node("p", "modal-tag", "December 17"), node("h2", "modal-title", entry.title || "Feeling lucky?"));
+      content.querySelector("h2").id = "dialog-title";
+      content.append(node("p", "modal-message", "Three tickets, three little prizes. Scratch each one to see what you’ve won ♡"));
+      const cards = makeDaySeventeenScratchCards(entry);
+      content.append(cards.element);
+      lockScratchPage();
+      try { dialog.showModal(); }
+      catch (error) { unlockScratchPage(); throw error; }
+      cards.loadVideo();
+      return;
+    }
     if (day === 11) {
       content.append(node("p", "modal-tag", "December 11"), node("h2", "modal-title", "Guess the word mou?"));
       content.querySelector("h2").id = "dialog-title";
@@ -2658,6 +2746,7 @@
     adventRatingSeen.delete("organiser");
     daySevenSolved.organiser = false;
     dayTenScratched.organiser.clear();
+    daySeventeenScratched.organiser.clear();
     clearPreviewPhotos();
     render();
   });
