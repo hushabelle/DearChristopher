@@ -2348,16 +2348,29 @@ dialog .close { z-index: 2; }
   background: #fff8e6;
 }
 .lucky-ticket-prize {
-  padding: 12px;
+  padding: 7px 10px;
   text-align: center;
 }
-.lucky-ticket-icon { font-size: 30px; line-height: 1; }
+.lucky-ticket-icon { font-size: clamp(19px, 5vw, 28px); line-height: 1; }
 .lucky-ticket-prize h3 {
-  margin: 8px 0 4px;
+  margin: 5px 0 3px;
   color: #762e35;
-  font: 700 23px/1.15 Georgia, serif;
+  font: 700 clamp(17px, 4.8vw, 23px)/1.1 Georgia, serif;
 }
-.lucky-ticket-prize p { margin: 0; font-size: 13px; }
+.lucky-ticket-prize p { margin: 0; font-size: clamp(11px, 3.4vw, 13px); line-height: 1.3; }
+.lucky-ticket .video-revealed .scratch-card-surface {
+  aspect-ratio: auto;
+  border: 0;
+  background: transparent;
+}
+.lucky-ticket .video-revealed .scratch-card-contents {
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+.lucky-ticket-video-prize { width: 100%; }
+.lucky-ticket-caption { margin: 12px 0 0; }
+.lucky-ticket-caption[hidden] { display: none; }
 .lucky-ticket .scratch-card-reveal {
   color: #825650;
 }
@@ -2366,7 +2379,7 @@ dialog .close { z-index: 2; }
   display: block;
   width: 100%;
   max-height: 320px;
-  margin-top: 10px;
+  margin: 0;
   border-radius: 9px;
   background: #241e1e;
 }

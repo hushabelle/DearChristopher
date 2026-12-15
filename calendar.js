@@ -1663,6 +1663,8 @@
     video.hidden = true;
     const videoStatus = node("p", "lucky-ticket-video-status", "Loading your video…");
     videoStatus.hidden = true;
+    const caption = node("p", "modal-message lucky-ticket-caption", entry.message || "");
+    caption.hidden = true;
     let playWhenReady = false;
 
     function updateFinale() {
@@ -1687,15 +1689,19 @@
     }
     ticket(1, prize("🪙", "You’ve won $$!", "Please redeem from your adoring girlfriend ♡"));
     ticket(2, prize("💋", "You’ve won a kiss!", "Please redeem from your adoring girlfriend ♡"));
-    const videoCard = ticket(3, prize("🎬", "A little moment of us ♡"), (firstReveal) => {
+    const videoPrize = node("div", "lucky-ticket-video-prize");
+    videoPrize.append(video, videoStatus);
+    const videoCard = ticket(3, videoPrize, (firstReveal) => {
+      video.closest(".scratch-card").classList.add("video-revealed");
       video.hidden = false;
       videoStatus.hidden = Boolean(video.src);
+      caption.hidden = !caption.textContent;
       if (firstReveal) {
         if (video.src) video.play().catch(() => {});
         else playWhenReady = true;
       }
     });
-    videoCard.append(video, videoStatus);
+    videoCard.append(caption);
     cards.append(finale);
     updateFinale();
 
