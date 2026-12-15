@@ -15,20 +15,20 @@ article{padding:clamp(14px,4vw,24px)}
 header small{font:700 11px/1.2 system-ui;letter-spacing:.17em;text-transform:uppercase;color:var(--red)}
 h1,h2{color:var(--red);font:700 clamp(30px,6vw,42px)/1.1 Georgia,serif;margin:5px 0 8px}
 p{margin:0 0 12px}.brief{font-size:14px}
-.dashboard,.tools,.actions,.key{display:flex;align-items:center;gap:8px}.dashboard{justify-content:space-between;margin:14px 0 6px;font-size:13px;font-weight:700}
+.dashboard,.tools,.actions{display:flex;align-items:center;gap:8px}.dashboard{justify-content:space-between;margin:14px 0 6px;font-size:13px;font-weight:700}
 #wall{position:relative;isolation:isolate;aspect-ratio:1;border:2px solid #887d61;border-radius:12px;overflow:hidden;background:#d9dfbe}
 #map,#spots{position:absolute;inset:0;width:100%;height:100%}#spots{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr)}
 button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #b45c12;outline-offset:2px}
 .spot{background:transparent;border:none;border-radius:10px}.spot:focus-visible{outline-offset:-4px}
 #van{position:absolute;pointer-events:none;left:90%;top:90%;transform:translate(-50%,-50%);line-height:1;font-size:clamp(21px,6vw,32px);filter:drop-shadow(0 2px 1px #322b2766);transition:left .36s linear,top .36s linear}
-.key{justify-content:space-between;font-size:12px;margin:5px 2px 13px}.tools{flex-wrap:wrap}.tools button,.sub{background:#fffaf0;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-weight:650}.tools button[aria-pressed=true]{background:#f7e3b8;border-color:#a56522;box-shadow:inset 0 0 0 1px #a56522}
+.tools{margin-top:13px}.tools{flex-wrap:wrap}.tools button,.sub{background:#fffaf0;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-weight:650}.tools button[aria-pressed=true]{background:#f7e3b8;border-color:#a56522;box-shadow:inset 0 0 0 1px #a56522}
 .tools button:disabled,.sub:disabled{opacity:.44;cursor:default}
 #tip{font-size:13px;margin-top:8px;color:#5f5245}
 .actions{justify-content:space-between;margin-top:8px}
 .primary{border:none;background:var(--green);color:white;border-radius:24px;font-weight:700;padding:11px 20px}.primary:disabled{opacity:.55}
 #parcel{position:absolute;inset:0;background:#164a3eea;color:white;display:grid;place-content:center;text-align:center;padding:20px}
 #parcel[hidden]{display:none}#parcel h2{color:white}#parcel .primary{background:#fff3d8;color:#244939;margin:auto}#parcel .icon{font-size:52px}
-@media(max-width:420px){article{padding:12px}.dashboard{margin-top:8px}.brief,#tip{margin-bottom:7px}.key{margin-bottom:8px}.tools button,.sub{padding:8px 10px}}
+@media(max-width:420px){article{padding:12px}.dashboard{margin-top:8px}.brief,#tip{margin-bottom:7px}.tools{margin-top:8px}.tools button,.sub{padding:8px 10px}}
 html.embedded body{padding:0;min-height:0;background:transparent}
 html.embedded main{border:0;box-shadow:none;border-radius:0;background:transparent;overflow:visible}
 html.embedded main:before,html.embedded header{display:none}
@@ -45,7 +45,7 @@ html.embedded article{padding:0}
 <span id="van" aria-hidden="true">🚚</span>
 <section id="parcel" hidden aria-live="polite"><div class="icon">📦</div><h2 id="endTitle">Special delivery!</h2><p id="endText">One parcel on your doorstep.</p><button class="primary" id="unwrap">Open the parcel</button><button class="primary" id="open-day" hidden>Open day 16</button></section>
 </div>
-<div class="key"><span>🚚 Depot</span><span>📦 Parcel</span><span>🏡 House</span></div>
+
 <div class="tools" aria-label="Road pieces"><button id="straight"></button><button id="bend"></button></div>
 <p id="tip" role="status">Choose a road, then tap a dashed space. Tap a placed road to rotate it.</p>
 <div class="actions"><button class="primary" id="send">Send the van</button><button class="sub" id="restart">Start over</button></div>
