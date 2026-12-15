@@ -1654,7 +1654,7 @@
   function makeDaySeventeenScratchCards(entry) {
     const cards = node("div", "scratch-cards lucky-tickets");
     const saved = daySeventeenScratched[role];
-    const finale = node("p", "lucky-tickets-finale", "Three prizes for my lucky boy ♡");
+    const finale = node("p", "lucky-tickets-finale", "plot twist... all three prizes for my lucky bunny");
     finale.hidden = true;
     const video = node("video", "lucky-ticket-video");
     video.controls = true;
@@ -1683,6 +1683,7 @@
         updateFinale();
       }, saved, 300);
       card.querySelector(".scratch-card-status").hidden = true;
+      card.querySelector(".scratch-card-reveal").hidden = true;
       wrapper.append(card);
       cards.append(wrapper);
       return card;
@@ -2331,7 +2332,6 @@
     if (day === 17) {
       content.append(node("p", "modal-tag", "December 17"), node("h2", "modal-title", entry.title || "Feeling lucky?"));
       content.querySelector("h2").id = "dialog-title";
-      content.append(node("p", "modal-message", "Three tickets, three little prizes. Scratch each one to see what you’ve won ♡"));
       const cards = makeDaySeventeenScratchCards(entry);
       content.append(cards.element);
       lockScratchPage();
