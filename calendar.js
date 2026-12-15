@@ -528,16 +528,18 @@
         }
       } else {
         if (day === 16) {
-          b.classList.add("delivery-tile");
-          const map = node("span", "delivery-tile-map");
-          map.setAttribute("aria-hidden", "true");
-          map.append(
-            node("span", "delivery-tile-road delivery-tile-road-one"),
-            node("span", "delivery-tile-road delivery-tile-road-two"),
-            node("span", "delivery-tile-van", "🚚"),
-            node("span", "delivery-tile-house", "🏡"),
-          );
-          b.append(map, node("span", "delivery-tile-title", "Special delivery"));
+          const label = node("span", "door-label");
+          label.append(node("span", "icon", "🚚"), node("span", "", "Special delivery"));
+          b.append(label);
+          const image = new Image();
+          image.onload = () => {
+            if (!b.isConnected) return;
+            b.style.backgroundImage = `url(${JSON.stringify(image.src)})`;
+            b.classList.add("has-image");
+          };
+          signed("surprises/16/thumbnail.png")
+            .then((url) => { image.src = url; })
+            .catch(() => {});
         } else if (day === 12) {
           const label = node("span", "door-label");
           label.append(node("span", "icon", "✧"), node("span", "", "Spot the original"));
