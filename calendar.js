@@ -1523,7 +1523,7 @@
     document.body.style.removeProperty("--scratch-scroll-left");
     window.scrollTo(x, y);
   }
-  function makeScratchCard(revealedContent, cardNumber, onReveal = () => {}, saved = dayTenScratched[role]) {
+  function makeScratchCard(revealedContent, cardNumber, onReveal = () => {}, saved = dayTenScratched[role], height = 480) {
     const card = node("section", "scratch-card");
     card.setAttribute("aria-label", `Scratch card ${cardNumber}`);
     const surface = node("div", "scratch-card-surface");
@@ -1531,7 +1531,7 @@
     contents.append(revealedContent);
     const cover = node("canvas", "scratch-card-cover");
     cover.width = 720;
-    cover.height = 480;
+    cover.height = height;
     cover.setAttribute("aria-hidden", "true");
     const revealButton = node("button", "scratch-card-reveal", "Reveal card");
     revealButton.type = "button";
@@ -1680,7 +1680,7 @@
       const card = makeScratchCard(contents, number, (firstReveal) => {
         onReveal(firstReveal);
         updateFinale();
-      }, saved);
+      }, saved, 300);
       wrapper.append(card);
       cards.append(wrapper);
       return card;
