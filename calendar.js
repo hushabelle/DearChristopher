@@ -741,6 +741,7 @@
   }
   async function photoCarousel(entry, slides) {
     const carousel = node("section", "memory-carousel");
+    if (entry.day === 18) carousel.classList.add("day-18-photos");
     carousel.setAttribute("aria-label", `Day ${entry.day} photos`);
     const track = node("div", "memory-carousel-track");
     track.tabIndex = 0;
