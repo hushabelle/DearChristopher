@@ -916,6 +916,10 @@ dialog::backdrop {
   font: 600 2rem 'Playfair Display',Georgia,serif;
   margin: 10px 0 15px;
 }
+/* Headings are focused when a surprise opens for screen readers. */
+dialog .modal-title:focus {
+  outline: none;
+}
 .modal-message {
   white-space: pre-wrap;
   line-height: 1.7;
