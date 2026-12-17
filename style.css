@@ -2344,7 +2344,7 @@ dialog .close { z-index: 2; }
   height: 760px;
   border: 0;
 }
-.button-stocking-frame { height: 480px; }
+.button-stocking-frame { height: 460px; }
 
 .lucky-tickets { gap: 16px; }
 .lucky-ticket {
@@ -2436,10 +2436,19 @@ dialog .close { z-index: 2; }
 @media (max-width: 600px) {
   #surprise:has(.button-stocking-frame) {
     width: min(96vw, 520px);
-    padding: 24px 16px;
+    max-height: 94vh;
+    max-height: 94dvh;
+    padding: 16px 14px;
   }
   #surprise:has(.button-stocking-frame) #dialog-content {
-    max-height: calc(85vh - 48px);
-    max-height: calc(85dvh - 48px);
+    max-height: calc(94vh - 32px);
+    max-height: calc(94dvh - 32px);
+  }
+  #surprise:has(.button-stocking-frame) .modal-tag {
+    margin: 0 0 3px;
+  }
+  #surprise:has(.button-stocking-frame) .modal-title {
+    margin: 4px 34px 10px 0;
+    font-size: clamp(1.45rem, 7vw, 1.8rem);
   }
 }
