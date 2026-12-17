@@ -2173,7 +2173,7 @@
       const frame = node("iframe", "button-stocking-frame");
       frame.title = "Button stocking puzzle";
       const desktop = window.innerWidth > 700 && window.innerHeight >= 650 ? "&desktop=1" : "";
-      frame.src = `button-stocking-game.html?embedded=1&v=20261218-10${desktop}`;
+      frame.src = `button-stocking-game.html?embedded=1&v=20261218-11${desktop}`;
       function finish(proceed) {
         dialog.removeEventListener("close", onClose);
         window.removeEventListener("message", onMessage);

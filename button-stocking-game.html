@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid #e3ad42;outline-offset:2px}
 html.embedded body{padding:0;min-height:0;background:transparent}
 html.embedded main{padding:0;min-width:0;border:0;border-radius:0;box-shadow:none;background:transparent;overflow-x:clip}
 html.embedded .date,html.embedded h1{display:none}
-html.embedded .stocking{width:min(100%,260px);margin:0 auto}
+html.embedded .stocking{width:min(100%,300px);margin:0 auto}
 html.embedded.desktop .stocking{width:min(100%,285px)}
 html.embedded .palette{width:min(100%,320px);margin:10px auto 0}
 html.embedded .actions{justify-content:center;margin-top:9px}
@@ -134,8 +134,9 @@ document.getElementById("open-day").addEventListener("click",()=>{
 });
 render();
 if(document.documentElement.classList.contains("embedded")){
- const reportHeight=()=>window.parent.postMessage({type:"button-stocking-height",height:document.body.scrollHeight},location.origin==="null"?"*":location.origin);
- new ResizeObserver(reportHeight).observe(document.querySelector("main"));
+ const main=document.querySelector("main");
+ const reportHeight=()=>window.parent.postMessage({type:"button-stocking-height",height:Math.ceil(main.getBoundingClientRect().height)},location.origin==="null"?"*":location.origin);
+ new ResizeObserver(reportHeight).observe(main);
  window.addEventListener("load",reportHeight);
 }
 </script>

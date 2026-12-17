@@ -2338,6 +2338,7 @@ dialog .close { z-index: 2; }
   height: 760px;
   border: 0;
 }
+.button-stocking-frame { height: 480px; }
 
 .lucky-tickets { gap: 16px; }
 .lucky-ticket {
@@ -2424,4 +2425,15 @@ dialog .close { z-index: 2; }
 }
 .day-18-photos .memory-carousel-image {
   object-fit: contain;
+}
+
+@media (max-width: 600px) {
+  #surprise:has(.button-stocking-frame) {
+    width: min(96vw, 520px);
+    padding: 24px 16px;
+  }
+  #surprise:has(.button-stocking-frame) #dialog-content {
+    max-height: calc(85vh - 48px);
+    max-height: calc(85dvh - 48px);
+  }
 }
