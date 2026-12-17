@@ -2331,7 +2331,8 @@ dialog .close { z-index: 2; }
 .piano-memory-actions [hidden] { display: none; }
 @media (max-width: 380px) { .piano-memory-panel { padding: 16px 8px; } }
 
-.delivery-game-frame {
+.delivery-game-frame,
+.button-stocking-frame {
   display: block;
   width: 100%;
   height: 760px;
