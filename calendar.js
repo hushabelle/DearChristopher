@@ -2164,14 +2164,14 @@
     });
   }
 
-  function playDayEighteenStocking() {
+  function playDayEighteenStocking(entry) {
     return new Promise((resolve) => {
-      const title = node("h2", "modal-title", "The Other Stocking");
+      const title = node("h2", "modal-title", entry.title?.trim() || "The Other Stocking");
       title.id = "dialog-title";
       title.tabIndex = -1;
       const frame = node("iframe", "button-stocking-frame");
       frame.title = "Button stocking puzzle";
-      frame.src = "button-stocking-game.html?embedded=1&v=20261218-1";
+      frame.src = "button-stocking-game.html?embedded=1&v=20261218-2";
       function finish(proceed) {
         dialog.removeEventListener("close", onClose);
         window.removeEventListener("message", onMessage);
@@ -2327,7 +2327,7 @@
       content.replaceChildren();
     }
     if (day === 18) {
-      if (!await playDayEighteenStocking()) return;
+      if (!await playDayEighteenStocking(entry)) return;
       interludeShown = true;
       if (!dialog.open) return;
       content.replaceChildren();

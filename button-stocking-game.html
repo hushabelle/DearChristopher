@@ -65,6 +65,11 @@ button:focus-visible{outline:3px solid #e3ad42;outline-offset:2px}
 html.embedded body{padding:0;min-height:0;background:transparent}
 html.embedded main{padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
 html.embedded .date,html.embedded h1{display:none}
+html.embedded .stocking{width:min(100%,260px);margin:0 auto}
+html.embedded .palette{width:min(100%,320px);margin:10px auto 0}
+html.embedded .actions{justify-content:center;margin-top:9px}
+html.embedded .status{min-height:0;text-align:center}
+html.embedded .status:empty{display:none}
 .win-overlay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;border-radius:inherit;background:#27694de8;color:#fffaf0;text-align:center}
 .win-overlay strong{font:700 clamp(25px,6vw,34px) Georgia,serif}
 .win-overlay button{border:0;border-radius:22px;padding:11px 18px;background:#fff8e8;color:#185b43;font:700 14px system-ui;cursor:pointer}
@@ -72,11 +77,11 @@ html.embedded .date,html.embedded h1{display:none}
 </head>
 <body><main>
 <p class="date">December 18</p><h1>The Other Stocking</h1>
-<div class="instructions"><p>Fill the stocking with buttons. Each row, column and outlined section needs one of each colour.</p><p>Choose a button, then tap a space. Check the stocking when you’re ready.</p></div>
+
 <div class="stocking"><div class="cuff">✦ &nbsp; MERRY CHRISTMAS &nbsp; ✦</div><div id="grid" class="grid" role="group" aria-label="Stocking button puzzle"></div><div class="win-overlay" id="win-overlay" hidden><strong>You did it! ✨</strong><button id="open-day" type="button">Open day 18</button></div></div>
-<p class="palette-label">Choose a button</p><div class="palette" id="palette" role="group" aria-label="Button designs"></div>
+<div class="palette" id="palette" role="group" aria-label="Button designs"></div>
 <div class="actions"><button class="action primary" id="check" type="button">Check stocking</button><button class="action" id="reset" type="button">Start again</button></div>
-<p class="status" id="status" role="status">The darker spaces are already sewn in.</p>
+<p class="status" id="status" role="status"></p>
 <div class="success" id="success" hidden><strong>All buttoned up! ♡</strong><p>A little surprise was tucked inside your stocking.</p><div class="photo">Your Coraline photo will appear here</div></div>
 </main>
 <script>
@@ -117,7 +122,7 @@ document.getElementById("check").addEventListener("click",()=>{
  if(!rows||!columns||!boxes.every(valid)){status.textContent="Not quite! Check that each row, column and outlined section has all six designs.";return}
  complete=true;status.textContent="You solved it!";document.getElementById("win-overlay").hidden=false;
 });
-document.getElementById("reset").addEventListener("click",()=>{values=initial.map(row=>row.slice());selected=1;complete=false;success.hidden=true;document.getElementById("win-overlay").hidden=true;status.textContent="The darker spaces are already sewn in.";render()});
+document.getElementById("reset").addEventListener("click",()=>{values=initial.map(row=>row.slice());selected=1;complete=false;success.hidden=true;document.getElementById("win-overlay").hidden=true;status.textContent="";render()});
 document.getElementById("open-day").addEventListener("click",()=>{
  if(document.documentElement.classList.contains("embedded")){
   window.parent.postMessage({type:"button-stocking-complete"},location.origin==="null"?"*":location.origin);
