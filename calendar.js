@@ -2171,7 +2171,8 @@
       title.tabIndex = -1;
       const frame = node("iframe", "button-stocking-frame");
       frame.title = "Button stocking puzzle";
-      frame.src = "button-stocking-game.html?embedded=1&v=20261218-2";
+      const desktop = window.innerWidth > 700 && window.innerHeight >= 650 ? "&desktop=1" : "";
+      frame.src = `button-stocking-game.html?embedded=1&v=20261218-3${desktop}`;
       function finish(proceed) {
         dialog.removeEventListener("close", onClose);
         window.removeEventListener("message", onMessage);
