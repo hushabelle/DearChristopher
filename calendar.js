@@ -2203,7 +2203,7 @@
     title.tabIndex = -1;
     const frame = node("iframe", "baking-game-frame");
     frame.title = "Baking challenge";
-    frame.src = "baking-game.html?embedded=1&v=20261219-1";
+    frame.src = "baking-game.html?embedded=1&v=20261219-2";
     function onMessage(event) {
       if (event.source !== frame.contentWindow || event.origin !== location.origin) return;
       if (event.data?.type === "baking-height" && Number.isFinite(event.data.height)) {
