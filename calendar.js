@@ -2197,6 +2197,27 @@
     });
   }
 
+  function playDayTwentyBaking(entry) {
+    const title = node("h2", "modal-title", entry.title?.trim() || "A little baking challenge");
+    title.id = "dialog-title";
+    title.tabIndex = -1;
+    const frame = node("iframe", "baking-game-frame");
+    frame.title = "Baking challenge";
+    frame.src = "baking-game.html?embedded=1&v=20261219-1";
+    function onMessage(event) {
+      if (event.source !== frame.contentWindow || event.origin !== location.origin) return;
+      if (event.data?.type === "baking-height" && Number.isFinite(event.data.height)) {
+        frame.style.height = `${Math.max(250, Math.min(event.data.height, 3000))}px`;
+      }
+    }
+    window.addEventListener("message", onMessage);
+    dialog.addEventListener("close", () => window.removeEventListener("message", onMessage), { once: true });
+    content.replaceChildren(node("p", "modal-tag", "December 20"), title, frame);
+    content.scrollTop = 0;
+    dialog.showModal();
+    title.focus();
+  }
+
   function openBirthdayCrossword() {
     if (doorOpening || dialog.open) return;
     if (role === "partner" && dayThirteenKeyStatus !== "key") return;
@@ -2333,6 +2354,10 @@
       interludeShown = true;
       if (!dialog.open) return;
       content.replaceChildren();
+    }
+    if (day === 20) {
+      playDayTwentyBaking(entry);
+      return;
     }
     if (day === 3) {
       content.append(node("p", "modal-tag", "December 3"), node("h2", "modal-title", "A little word search"));
