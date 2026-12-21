@@ -2205,7 +2205,7 @@
       const frame = node("iframe", "radio-game-frame");
       frame.title = "Tune the radio game";
       frame.allow = "autoplay";
-      frame.src = "radio-game.html?embedded=1&v=20261221-1";
+      frame.src = "radio-game.html?embedded=1&v=20261221-2";
       function finish(proceed) {
         dialog.removeEventListener("close", onClose);
         window.removeEventListener("message", onMessage);
