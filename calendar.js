@@ -2197,6 +2197,38 @@
     });
   }
 
+  function playDayTwentyOneRadio(entry) {
+    return new Promise((resolve) => {
+      const title = node("h2", "modal-title", entry.title?.trim() || "Find our frequency");
+      title.id = "dialog-title";
+      title.tabIndex = -1;
+      const frame = node("iframe", "radio-game-frame");
+      frame.title = "Tune the radio game";
+      frame.allow = "autoplay";
+      frame.src = "radio-game.html?embedded=1&v=20261221-1";
+      function finish(proceed) {
+        dialog.removeEventListener("close", onClose);
+        window.removeEventListener("message", onMessage);
+        frame.remove();
+        resolve(proceed);
+      }
+      const onClose = () => finish(false);
+      function onMessage(event) {
+        if (event.source !== frame.contentWindow || event.origin !== location.origin) return;
+        if (event.data?.type === "radio-height" && Number.isFinite(event.data.height)) {
+          frame.style.height = `${Math.max(250, Math.min(event.data.height, 3000))}px`;
+        }
+        if (event.data?.type === "radio-complete") finish(true);
+      }
+      window.addEventListener("message", onMessage);
+      dialog.addEventListener("close", onClose, { once: true });
+      content.replaceChildren(node("p", "modal-tag", "December 21"), title, frame);
+      content.scrollTop = 0;
+      if (!dialog.open) dialog.showModal();
+      title.focus();
+    });
+  }
+
   function playDayTwentyBaking(entry) {
     const title = node("h2", "modal-title", entry.title?.trim() || "A little baking challenge");
     title.id = "dialog-title";
@@ -2351,6 +2383,12 @@
     }
     if (day === 18) {
       if (!await playDayEighteenStocking(entry)) return;
+      interludeShown = true;
+      if (!dialog.open) return;
+      content.replaceChildren();
+    }
+    if (day === 21) {
+      if (!await playDayTwentyOneRadio(entry)) return;
       interludeShown = true;
       if (!dialog.open) return;
       content.replaceChildren();

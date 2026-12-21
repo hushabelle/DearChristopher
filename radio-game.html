@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Find our frequency</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ebe3d5;color:#542727;font:16px/1.5 system-ui,sans-serif}main{width:min(94%,500px);margin:24px auto;background:#fcf7ec;border-radius:24px;padding:clamp(20px,5vw,34px);box-shadow:0 12px 40px #543d3220}.eyebrow{font-size:.7rem;letter-spacing:.15em;font-weight:800;color:#ad5056;margin:0}h1,h2{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(2rem,8vw,2.6rem);margin:10px 0}p{margin:10px 0}.radio{background:#8b4245;border:5px solid #713235;border-radius:22px;padding:18px;box-shadow:inset 0 0 0 2px #c68c76,0 8px 0 #653330}.screen{background:#eee1bc;border:4px solid #553b32;border-radius:10px;padding:12px;color:#4b3830;text-align:center}.frequency{font:700 2rem Georgia,serif}.frequency small{font:600 .8rem system-ui}.meter{height:11px;background:#c5b696;border-radius:10px;overflow:hidden;margin:7px 0}.meter span{display:block;height:100%;width:0;background:#538264;transition:width .1s}.label{min-height:1.5em;font-size:.85rem;font-weight:700}.dial{margin:20px 0 12px}.dial input{display:block;width:100%;accent-color:#e3c286;touch-action:pan-y}.ticks{display:flex;justify-content:space-between;font-size:.7rem;color:#ffefda}.stations{display:flex;justify-content:center;gap:9px;margin:16px 0 4px}.stations span{width:13px;height:13px;border:2px solid #f5dbb0;border-radius:50%}.stations .done{background:#f5d889}.controls{display:flex;gap:8px;margin-top:18px}button{font:inherit;font-weight:700;cursor:pointer;border-radius:12px;padding:11px 15px}.primary{background:#28674e;color:white;border:0;flex:1}.secondary{background:transparent;color:#542727;border:1px solid #b99d82}.feedback{min-height:1.5em;font-weight:700;color:#8d4544}.success{text-align:center;padding:20px 0}.success .icon{font-size:4rem} [hidden]{display:none!important}
+body.embedded{background:transparent}body.embedded main{width:100%;margin:0;padding:0;background:transparent;border-radius:0;box-shadow:none}body.embedded main>.eyebrow,body.embedded main>h1{display:none}.feedback:empty{display:none}</style></head><body><main><p class="eyebrow">DECEMBER 21</p><h1>Find our frequency</h1><section id="game"><p>Find three clear stations. Some signals are nearly there, so listen carefully before locking one in.</p><div class="radio"><div class="screen"><div class="frequency"><span id="frequency">90.0</span> <small>FM</small></div><div class="label">♫ &nbsp; FM RADIO &nbsp; ♫</div></div><div class="dial"><input id="dial" type="range" min="880" max="1080" value="900" step="1" aria-label="Radio frequency"><div class="ticks"><span>88</span><span>93</span><span>98</span><span>103</span><span>108 FM</span></div></div><div class="stations" id="stations" aria-label="Stations found"></div></div><div class="controls"><button class="primary" id="lock">Lock in station</button></div><p class="feedback" id="feedback" role="status"></p></section><section class="success" id="success" hidden><div class="icon">📻✨</div><h2>You found the song!</h2><button class="primary" id="open-day" type="button">Open day 21</button></section></main>
+<script>
+const embedded = new URLSearchParams(location.search).has('embedded');
+if (embedded) {
+  document.body.classList.add('embedded');
+  const reportHeight = () => window.parent.postMessage({type:'radio-height', height:Math.ceil(document.querySelector('main').getBoundingClientRect().height)}, location.origin === 'null' ? '*' : location.origin);
+  new ResizeObserver(reportHeight).observe(document.querySelector('main'));
+  window.addEventListener('load', reportHeight);
+}
+const stations=[{frequency:926,tolerance:4},{frequency:991,tolerance:3},{frequency:1047,tolerance:2}];
+const decoys=[[897,956,1018],[914,964,1032],[929,976,1068]];
+const dial=document.querySelector('#dial'),frequency=document.querySelector('#frequency'),feedback=document.querySelector('#feedback'),dots=document.querySelector('#stations');
+const instrumental=new Audio('assets/day-21-instrumental.m4a');
+instrumental.loop=true;
+instrumental.preload='auto';
+let round=0, audio, noiseGain, musicGain, starting=false, finished=false;
+function initialiseAudio(){
+  if(audio) return;
+  const Context=window.AudioContext || window.webkitAudioContext;
+  if(!Context) throw new Error('Audio is unavailable');
+  audio=new Context();
+  const buffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);
+  const samples=buffer.getChannelData(0);
+  for(let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1;
+  const noise=audio.createBufferSource(); noise.buffer=buffer; noise.loop=true;
+  const filter=audio.createBiquadFilter(); filter.type='bandpass'; filter.frequency.value=1600;
+  noiseGain=audio.createGain(); noiseGain.gain.value=0;
+  noise.connect(filter).connect(noiseGain).connect(audio.destination); noise.start();
+  if(location.protocol !== 'file:'){
+    musicGain=audio.createGain(); musicGain.gain.value=0;
+    audio.createMediaElementSource(instrumental).connect(musicGain).connect(audio.destination);
+  }else instrumental.volume=0;
+}
+async function startSound(){
+  if(starting || finished || (audio && audio.state==='running' && !instrumental.paused)) return;
+  starting=true;
+  try{
+    initialiseAudio();
+    const resume=audio.resume();
+    const play=instrumental.play();
+    await Promise.race([
+      Promise.all([resume,play]),
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Audio needs a touch')),1000)),
+    ]);
+    feedback.textContent=''; updateSound();
+  }catch(error){
+    instrumental.pause();
+    if(audio && audio.state==='running') audio.suspend();
+    feedback.textContent='Touch the dial to start the sound.';
+  }finally{starting=false}
+}
+function updateSound(){
+  if(!audio || audio.state!=='running' || finished) return;
+  const value=Number(dial.value);
+  const realDistance=Math.abs(value-stations[round].frequency);
+  const decoyDistance=Math.min(...decoys[round].map(frequency=>Math.abs(value-frequency)));
+  const clarity=Math.max(Math.max(0,1-realDistance/28),Math.max(0,1-decoyDistance/28)*.78);
+  noiseGain.gain.setTargetAtTime(.045*(1-clarity),audio.currentTime,.06);
+  if(musicGain) musicGain.gain.setTargetAtTime(.8*clarity*clarity,audio.currentTime,.06);
+  else instrumental.volume=.8*clarity*clarity;
+}
+function stopSound(){instrumental.pause();if(audio && audio.state==='running') audio.suspend()}
+function render(){frequency.textContent=(Number(dial.value)/10).toFixed(1);dots.innerHTML=stations.map((_,i)=>`<span class="${i<round?'done':''}"></span>`).join('');dots.setAttribute('aria-label',`${round} of ${stations.length} stations found`);updateSound()}
+dial.addEventListener('pointerdown',startSound);
+dial.addEventListener('keydown',startSound);
+dial.addEventListener('input',()=>{feedback.textContent='';render()});
+document.querySelector('#lock').onclick=()=>{
+  startSound();
+  if(Math.abs(Number(dial.value)-stations[round].frequency)>stations[round].tolerance){feedback.textContent='That station isn’t quite tuned in. Try again.';return}
+  round++;
+  if(round===stations.length){finished=true;stopSound();document.querySelector('#game').hidden=true;document.querySelector('#success').hidden=false;return}
+  feedback.textContent='Station found! Find the next one.';dial.value=900;render();
+};
+document.querySelector('#open-day').onclick=()=>window.parent.postMessage({type:'radio-complete'},location.origin==='null'?'*':location.origin);
+document.addEventListener('visibilitychange',()=>{if(document.hidden) stopSound()});
+window.addEventListener('pagehide',stopSound);
+render();
+startSound();
+</script></body></html>
