@@ -2347,6 +2347,22 @@ dialog .close { z-index: 2; }
 .button-stocking-frame { height: 460px; }
 .baking-game-frame { display: block; width: 100%; height: 560px; border: 0; }
 .radio-game-frame { display: block; width: 100%; height: 430px; border: 0; }
+.ring-toss-game-frame { display: block; width: 100%; height: 510px; border: 0; }
+#surprise:has(.ring-toss-game-frame) {
+  width: min(94vw, 520px);
+  max-height: 94vh;
+  max-height: 94dvh;
+  padding: 20px 22px;
+}
+#surprise:has(.ring-toss-game-frame) #dialog-content {
+  max-height: calc(94vh - 40px);
+  max-height: calc(94dvh - 40px);
+}
+#surprise:has(.ring-toss-game-frame) .modal-tag { margin: 0 0 3px; }
+#surprise:has(.ring-toss-game-frame) .modal-title {
+  margin: 3px 34px 8px 0;
+  font-size: clamp(1.45rem, 6vw, 1.8rem);
+}
 #surprise:has(.radio-game-frame) {
   width: min(94vw, 520px);
   max-height: 94vh;
