@@ -2243,7 +2243,7 @@
       title.tabIndex = -1;
       const frame = node("iframe", "table-game-frame");
       frame.title = "Christmas village cable puzzle";
-      frame.src = "village-game.html?v=20261223-1";
+      frame.src = "village-game.html?v=20261223-2";
       frame.addEventListener("load", () => {
         frame.contentWindow.postMessage({ type: "village-photos", photos }, location.origin === "null" ? "*" : location.origin);
       });
@@ -2259,6 +2259,7 @@
         if (event.data?.type === "village-height" && Number.isFinite(event.data.height)) {
           frame.style.height = `${Math.max(250, Math.min(event.data.height, 3000))}px`;
         }
+        if (event.data?.type === "village-solved") content.scrollTop = 0;
         if (event.data?.type === "village-complete") finish(true);
       }
       window.addEventListener("message", onMessage);

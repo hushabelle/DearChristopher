@@ -75,7 +75,7 @@
 <body>
 <main>
   <section id="eve">
-    <p>Tap the cables to turn them. Connect every piece to the power source and light all five houses.</p>
+    <p id="cable-instructions">Tap to connect every cable.</p>
     <div class="scene" id="village-scene">
       <div class="moon" aria-hidden="true"></div>
       <div class="fairy-lights" id="fairy-lights" hidden></div>
@@ -88,7 +88,7 @@
       </div>
     </div>
     <div class="cable-board" id="cable-board" aria-label="Cable puzzle"></div>
-    <div class="puzzle-controls"><strong id="moves" aria-live="polite">0 of 5 houses lit</strong><button class="restart" id="restart">Start again</button></div>
+    <div class="puzzle-controls" id="puzzle-controls"><strong id="moves" aria-live="polite">0 of 5 houses lit</strong><button class="restart" id="restart">Start again</button></div>
     <p id="puzzle-status" aria-live="polite"></p>
     <div class="note" id="goodnight" hidden>
       <h2>The village is glowing! ✨</h2>
@@ -150,6 +150,10 @@
       if (solved) return;
       cables[index] = rotateCable(cables[index]);
       renderCables();
+      if (solved) {
+        windows[0].focus({ preventScroll: true });
+        window.parent.postMessage({ type: 'village-solved' }, targetOrigin);
+      }
     };
     board.append(button);
     return button;
@@ -199,6 +203,9 @@
     const connected = connectedCables();
     lights = lights.map((_, index) => connected.has(index));
     solved = connected.size === cableSolution.length;
+    board.hidden = solved;
+    byId('puzzle-controls').hidden = solved;
+    byId('cable-instructions').hidden = solved;
     cableButtons.forEach((button, index) => {
       button.replaceChildren();
       button.classList.toggle('powered', connected.has(index));
@@ -224,7 +231,7 @@
     byId('moves').textContent = `${lights.filter(Boolean).length} of 5 houses lit`;
     byId('fairy-lights').hidden = !solved;
     byId('goodnight').hidden = !solved;
-    byId('puzzle-status').textContent = solved ? 'You lit up the whole village!' : '';
+    byId('puzzle-status').textContent = '';
     renderVillage();
   }
 
