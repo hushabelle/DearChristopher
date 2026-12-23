@@ -528,7 +528,16 @@
           b.append(bow);
         }
       } else {
-        if (day === 24) {
+        if (day === 8) {
+          const label = node("span", "door-label voice-tile-label");
+          const tape = node("span", "voice-tile-tape");
+          tape.setAttribute("aria-hidden", "true");
+          const window = node("span", "voice-tile-window");
+          window.append(node("span", "voice-tile-reel"), node("span", "voice-tile-reel"));
+          tape.append(node("span", "voice-tile-strip"), window);
+          label.append(tape, node("span", "", entry?.title || "A voice note"));
+          b.append(label);
+        } else if (day === 24) {
           b.classList.add("village-tile");
           const scene = node("span", "village-tile-scene");
           scene.setAttribute("aria-hidden", "true");
