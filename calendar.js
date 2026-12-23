@@ -528,7 +528,20 @@
           b.append(bow);
         }
       } else {
-        if (day === 3 || day === 16) {
+        if (day === 24) {
+          b.classList.add("village-tile");
+          const scene = node("span", "village-tile-scene");
+          scene.setAttribute("aria-hidden", "true");
+          scene.append(node("span", "village-tile-moon"));
+          const houses = node("span", "village-tile-houses");
+          for (let i = 0; i < 5; i++) {
+            const house = node("span", "village-tile-house");
+            house.append(node("span", "village-tile-door", "✧"));
+            houses.append(house);
+          }
+          scene.append(houses);
+          b.append(scene);
+        } else if (day === 3 || day === 16) {
           const label = node("span", "door-label");
           label.append(
             node("span", "icon", day === 3 ? "✦" : "🚚"),
@@ -671,7 +684,7 @@
           b.append(node("span", "day-14-image-title", title));
           b.setAttribute("aria-label", `December 14: opened, ${title}`);
         }
-        if (day !== 3 && day !== 12 && day !== 16 && entry?.type === "image" && entry.media_path) {
+        if (day !== 3 && day !== 12 && day !== 16 && day !== 24 && entry?.type === "image" && entry.media_path) {
           signed(entry.media_path)
             .then((url) => {
               b.style.backgroundImage = `url(${JSON.stringify(url)})`;

@@ -2349,6 +2349,80 @@ dialog .close { z-index: 2; }
 .radio-game-frame { display: block; width: 100%; height: 430px; border: 0; }
 .ring-toss-game-frame { display: block; width: 100%; height: 510px; border: 0; }
 .table-game-frame { display: block; width: 100%; height: 800px; border: 0; }
+.door.opened.village-tile { background: #213b54; overflow: hidden; }
+.door.opened.village-tile::before { border-color: #f7e6c6a8; z-index: 3; }
+.door.opened.village-tile:not(.has-image) .number {
+  z-index: 4;
+  color: #fff9e8;
+  text-shadow: 0 1px 4px #152634;
+}
+.village-tile-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(circle, #f6dfad 1px, transparent 1.5px) 3px 5px / 25px 24px,
+    linear-gradient(#1b324b, #426173);
+  pointer-events: none;
+}
+.village-tile-scene::after {
+  content: "";
+  position: absolute;
+  inset: 82% -10% -20%;
+  border-radius: 50% 50% 0 0;
+  background: #e5e8de;
+}
+.village-tile-moon {
+  position: absolute;
+  top: 15%;
+  right: 14%;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  box-shadow: -4px 2px 0 #ffebbc;
+  transform: rotate(-20deg);
+}
+.village-tile-houses {
+  position: absolute;
+  z-index: 1;
+  inset: 40% 5% 11%;
+  display: flex;
+  align-items: end;
+  gap: 2%;
+}
+.village-tile-house {
+  position: relative;
+  flex: 1;
+  height: 68%;
+  display: grid;
+  place-items: center;
+  background: #8d5351;
+  border-bottom: 2px solid #192e3a;
+}
+.village-tile-house::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 112%;
+  height: 48%;
+  background: linear-gradient(150deg, #f3eee4 49%, #d5d7cc 50%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.village-tile-house:nth-child(2) { height: 87%; background: #4f766d; }
+.village-tile-house:nth-child(3) { background: #a07856; }
+.village-tile-house:nth-child(4) { height: 82%; background: #765467; }
+.village-tile-house:nth-child(5) { background: #986048; }
+.village-tile-door {
+  display: grid;
+  place-items: center;
+  width: 68%;
+  height: 68%;
+  border: 1px solid #ddc9ab;
+  border-radius: 50% 50% 0 0;
+  background: #233846;
+  color: #cbd5d3;
+  font-size: clamp(7px, 1.3vw, 13px);
+  line-height: 1;
+}
 #surprise:has(.table-game-frame) {
   width: min(94vw, 520px);
   max-height: 94vh;
