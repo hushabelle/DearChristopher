@@ -2241,9 +2241,10 @@
       const title = node("h2", "modal-title", entry.title?.trim() || "One more sleep");
       title.id = "dialog-title";
       title.tabIndex = -1;
-      const frame = node("iframe", "table-game-frame");
+      const frame = node("iframe", "table-game-frame village-game-frame");
       frame.title = "Christmas village cable puzzle";
-      frame.src = "village-game.html?v=20261223-3";
+      frame.setAttribute("scrolling", "no");
+      frame.src = "village-game.html?v=20261223-4";
       frame.addEventListener("load", () => {
         frame.contentWindow.postMessage({ type: "village-photos", photos, message: entry.message || "" }, location.origin === "null" ? "*" : location.origin);
       });
@@ -2257,7 +2258,7 @@
       function onMessage(event) {
         if (event.source !== frame.contentWindow || event.origin !== location.origin) return;
         if (event.data?.type === "village-height" && Number.isFinite(event.data.height)) {
-          frame.style.height = `${Math.max(250, Math.min(event.data.height, 3000))}px`;
+          frame.style.height = `${Math.max(250, event.data.height + 2)}px`;
         }
         if (event.data?.type === "village-solved") content.scrollTop = 0;
       }
