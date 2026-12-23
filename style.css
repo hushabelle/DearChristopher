@@ -800,6 +800,48 @@ body.scratch-dialog-open {
   border-radius: 50%;
   background: #a64d59;
 }
+.baking-tile-label { gap: 6px; font-size: .82rem; }
+.baking-tile-scene {
+  position: relative;
+  width: min(100%, 105px);
+  aspect-ratio: 1.5;
+  overflow: hidden;
+  border-radius: 8px;
+  background: linear-gradient(#f2e1c5 0 76%, #c99f7b 76% 79%, #e2bf98 79%);
+}
+.baking-tile-apple { position: absolute; top: 3%; left: 53%; font-size: 1.2rem; transform: rotate(-20deg); }
+.baking-tile-bowl {
+  position: absolute;
+  z-index: 1;
+  width: 58%;
+  height: 33%;
+  left: 21%;
+  bottom: 29%;
+  border: 2px solid #ab795f;
+  border-radius: 3px 3px 28px 28px;
+  background: linear-gradient(90deg, #d6a583, #f5d4b5 30%, #d7a47f);
+  box-shadow: inset 0 3px #f8e4ce;
+}
+.baking-tile-scale {
+  position: absolute;
+  left: 15%;
+  bottom: 8%;
+  width: 70%;
+  height: 24%;
+  display: grid;
+  place-items: center;
+  border: 2px solid #244c3e;
+  border-radius: 4px 4px 6px 6px;
+  background: #386b58;
+  box-shadow: 0 2px #1e4236;
+}
+.baking-tile-display {
+  padding: 0 4px;
+  border-radius: 2px;
+  background: #dbe5c8;
+  color: #263b2c;
+  font: bold .55rem/1.2 monospace;
+}
 .door-label small {
   font: 600 .63rem 'DM Sans',sans-serif;
   color: #a57b70;

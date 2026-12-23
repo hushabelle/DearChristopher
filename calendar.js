@@ -528,7 +528,16 @@
           b.append(bow);
         }
       } else {
-        if (day === 8) {
+        if (day === 20) {
+          const label = node("span", "door-label baking-tile-label");
+          const scene = node("span", "baking-tile-scene");
+          scene.setAttribute("aria-hidden", "true");
+          const scale = node("span", "baking-tile-scale");
+          scale.append(node("span", "baking-tile-display", "0 g"));
+          scene.append(node("span", "baking-tile-apple", "🍎"), node("span", "baking-tile-bowl"), scale);
+          label.append(scene, node("span", "", entry?.title || "A little baking challenge"));
+          b.append(label);
+        } else if (day === 8) {
           const label = node("span", "door-label voice-tile-label");
           const tape = node("span", "voice-tile-tape");
           tape.setAttribute("aria-hidden", "true");
@@ -693,7 +702,7 @@
           b.append(node("span", "day-14-image-title", title));
           b.setAttribute("aria-label", `December 14: opened, ${title}`);
         }
-        if (day !== 3 && day !== 12 && day !== 16 && day !== 24 && entry?.type === "image" && entry.media_path) {
+        if (day !== 3 && day !== 12 && day !== 16 && day !== 20 && day !== 24 && entry?.type === "image" && entry.media_path) {
           signed(entry.media_path)
             .then((url) => {
               b.style.backgroundImage = `url(${JSON.stringify(url)})`;
