@@ -2197,6 +2197,48 @@
     });
   }
 
+  async function playDayTwentyFourVillage(entry) {
+    const result = await client.from("calendar_media")
+      .select("path,message,position").eq("day", 24).eq("kind", "image").order("position").limit(5);
+    const photos = Array.from({ length: 5 }, () => ({ url: null, message: "" }));
+    await Promise.all((result.data || []).map(async (item) => {
+      if (item.position < 1 || item.position > 5) return;
+      const response = await client.storage.from("calendar-media").createSignedUrl(item.path, 3600);
+      photos[item.position - 1] = { url: response.data?.signedUrl || null, message: item.message || "" };
+    }));
+    return new Promise((resolve) => {
+      const title = node("h2", "modal-title", entry.title?.trim() || "One more sleep");
+      title.id = "dialog-title";
+      title.tabIndex = -1;
+      const frame = node("iframe", "table-game-frame");
+      frame.title = "Christmas village cable puzzle";
+      frame.src = "village-game.html?v=20261223-1";
+      frame.addEventListener("load", () => {
+        frame.contentWindow.postMessage({ type: "village-photos", photos }, location.origin === "null" ? "*" : location.origin);
+      });
+      function finish(proceed) {
+        dialog.removeEventListener("close", onClose);
+        window.removeEventListener("message", onMessage);
+        frame.remove();
+        resolve(proceed);
+      }
+      const onClose = () => finish(false);
+      function onMessage(event) {
+        if (event.source !== frame.contentWindow || event.origin !== location.origin) return;
+        if (event.data?.type === "village-height" && Number.isFinite(event.data.height)) {
+          frame.style.height = `${Math.max(250, Math.min(event.data.height, 3000))}px`;
+        }
+        if (event.data?.type === "village-complete") finish(true);
+      }
+      window.addEventListener("message", onMessage);
+      dialog.addEventListener("close", onClose, { once: true });
+      content.replaceChildren(node("p", "modal-tag", "December 24"), title, frame);
+      content.scrollTop = 0;
+      if (!dialog.open) dialog.showModal();
+      title.focus();
+    });
+  }
+
   function playDayTwentyThreeTable(entry) {
     return new Promise((resolve) => {
       const title = node("h2", "modal-title", entry.title?.trim() || "Set the Christmas table");
@@ -2463,6 +2505,12 @@
     }
     if (day === 23) {
       if (!await playDayTwentyThreeTable(entry)) return;
+      interludeShown = true;
+      if (!dialog.open) return;
+      content.replaceChildren();
+    }
+    if (day === 24) {
+      if (!await playDayTwentyFourVillage(entry)) return;
       interludeShown = true;
       if (!dialog.open) return;
       content.replaceChildren();

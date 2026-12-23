@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas village</title>
+<style>
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; background: #eee8dc; color: #50262b; font: 16px/1.5 system-ui,sans-serif }
+  main { width: min(94%, 520px); margin: clamp(12px, 4vh, 36px) auto; background: #fffaf0; border: 1px solid #dacbb1; border-radius: 22px; padding: clamp(17px, 4vw, 32px); box-shadow: 0 12px 38px #63453417 }
+  nav { display: flex; width: fit-content; margin: 0 auto 22px; background: #efe6d5; border-radius: 30px; padding: 3px }
+  button, .file-label { font: inherit; cursor: pointer }
+  nav button { border: 0; border-radius: 30px; background: transparent; padding: 8px 16px; color: #694e46; font-weight: 650; font-size: .87rem }
+  nav button[aria-pressed="true"], .action { background: #245443; color: #fffaf0 }
+  :focus-visible { outline: 3px solid #c98227; outline-offset: 3px }
+  h1,h2 { font-family: Georgia,serif; line-height: 1.12 }
+  h1 { margin: 4px 0 10px; font-size: clamp(2rem, 8vw, 2.8rem) }
+  h2 { margin: 12px 0 6px; font-size: 1.5rem }
+  p { margin: 6px 0 15px }
+  .date { color: #a1444d; font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; margin: 0 }
+  .scene { position: relative; isolation: isolate; overflow: hidden; border-radius: 16px; border: 2px solid #243e48; background: linear-gradient(#1b324b, #426173 78%, #7a8d91); aspect-ratio: 1.55 }
+  .scene::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, #fff1c8 1px, transparent 1.5px), radial-gradient(circle, #ffffffa6 .8px, transparent 1.4px); background-size: 69px 53px, 43px 87px; background-position: 6px 3px, 10px 27px }
+  .scene::after { content: ""; position: absolute; z-index: -1; inset: 78% -10% -20%; border-radius: 50%; background: #e5e8de; transform: rotate(-3deg) }
+  .moon { position: absolute; top: 10%; right: 11%; width: 28px; height: 28px; border-radius: 50%; box-shadow: -7px 3px 0 #ffebbc; transform: rotate(-20deg) }
+  .village { position: absolute; inset: 33% 6% 13%; display: flex; gap: 4%; align-items: end }
+  .house { position: relative; flex: 1; display: grid; place-items: center; background: var(--wall); height: 69%; border-bottom: 4px solid #192e3a; border-radius: 0 0 3px 3px }
+  .house::before { content: ""; position: absolute; bottom: 99%; width: 112%; height: 50%; background: linear-gradient(150deg, #f3eee4 49%, #d5d7cc 50%); clip-path: polygon(50% 0,100% 100%,0 100%) }
+  .house:nth-child(1) { --wall: #8d5351 }
+  .house:nth-child(2) { --wall: #4f766d; height: 87% }
+  .house:nth-child(3) { --wall: #a07856 }
+  .house:nth-child(4) { --wall: #765467; height: 82% }
+  .house:nth-child(5) { --wall: #986048 }
+  .window { position: relative; display: grid; place-items: center; width: 66%; min-height: 44px; height: 66%; color: #cbd5d3; border: 3px solid #ddc9ab; border-radius: 24px 24px 2px 2px; background: #233846; box-shadow: 0 3px 0 #433e3e; font-size: clamp(18px,5vw,30px) }
+  .window[aria-pressed="true"] { background: #ffe2a1; box-shadow: 0 0 20px #ffdc8c91; border-color: #fff2cd }
+  .window.affected { outline: 3px solid #ffc85a; outline-offset: 2px }
+  .village { inset-inline: 4%; gap: 2% }
+  .fairy-lights { position: absolute; z-index: 2; top: 22%; left: 9%; right: 9%; height: 20px; border-top: 2px solid #d7ba81; border-radius: 50%; background: radial-gradient(circle, #ffe4a1 3px, transparent 5px) 0 1px / 25px 12px repeat-x; filter: drop-shadow(0 0 5px #ffd576) }
+  .puzzle-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 }
+  .restart { border: 1px solid #bea78b; border-radius: 24px; padding: 8px 15px; color: #613a35; background: transparent }
+  .cable-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; max-width: 340px; margin: 12px auto; padding: 7px; border: 3px solid #8b6550; border-radius: 14px; background: #d7c1a0 }
+  .cable-tile { position: relative; aspect-ratio: 1; padding: 0; overflow: hidden; border: 0; border-radius: 6px; background: #f7ecd7; color: #8b745c }
+  .cable-tile .wire { position: absolute; background: #967b5d; z-index: 1 }
+  .cable-tile .centre { width: 14%; height: 14%; border-radius: 50%; left: 43%; top: 43% }
+  .cable-tile .north, .cable-tile .south { left: 44%; width: 12%; height: 50% }
+  .cable-tile .north { top: 0 } .cable-tile .south { bottom: 0 }
+  .cable-tile .east, .cable-tile .west { top: 44%; height: 12%; width: 50% }
+  .cable-tile .east { right: 0 } .cable-tile .west { left: 0 }
+  .cable-tile.powered .wire { background: #e3a632; box-shadow: 0 0 7px #e6b33d }
+  .cable-tile .terminal { position: absolute; z-index: 2; bottom: 3%; right: 5%; font-size: clamp(.65rem, 3vw, 1rem); line-height: 1 }
+  .cable-tile .house-terminal { top: 3%; bottom: auto }
+  .window { overflow: hidden; padding: 0 }
+  .window img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+  .memory-full { display: block; width: 100%; max-height: 50vh; object-fit: contain; border-radius: 12px; background: #f0e5d2; margin: 12px 0 }
+  .caption { margin-top: 12px; min-height: 3em }
+  .note { padding: 16px 0 0; border-top: 1px solid #dccfb9 }
+  .action { display: inline-block; border: none; border-radius: 24px; padding: 10px 17px; font-weight: 650; font-size: .9rem }
+  .listen { display: block; border: 0; padding: 8px 0; color: #70444a; text-decoration: underline; background: none; font-size: .85rem }
+  .tree { position: absolute; inset: 9% 16% 11%; background: linear-gradient(120deg,#537769,#214e42 60%,#183c39); clip-path: polygon(50% 0,68% 33%,62% 32%,81% 58%,73% 56%,95% 88%,56% 88%,56% 100%,44% 100%,44% 88%,5% 88%,27% 56%,19% 58%,38% 32%,32% 33%) }
+  .tree::after { content: ""; position: absolute; inset: 8% 0; background: radial-gradient(circle,#ffe6a6 1.6px,transparent 3px); background-size: 32px 27px; transform: rotate(-12deg) }
+  .star { position: absolute; top: 1%; left: 50%; transform: translateX(-50%); color: #ffdfa1; font-size: 1.6rem }
+  .gift { position: absolute; bottom: 7%; left: 50%; transform: translateX(-50%); border: 2px solid #dac794; border-radius: 4px; background: linear-gradient(90deg,#8a3849 44%,#e6b866 44% 56%,#8a3849 56%); color: white; padding: 17px 12px 10px; box-shadow: 0 4px 6px #172e354d }
+  .gift span { display: block; transform: rotate(-4deg); background: #fff2d7; color: #612c34; padding: 2px 9px; font: italic 1rem Georgia,serif }
+  .ornament { position: absolute; width: 33%; aspect-ratio: 1; top: 31%; left: 33.5%; display: grid; place-items: center; text-align: center; border-radius: 50%; border: 4px solid #e4ba71; background: #fbedd0; color: #773342; box-shadow: 0 4px 14px #0004; font: italic clamp(.85rem,4vw,1.2rem) Georgia,serif }
+  .ornament::before { content: ""; position: absolute; bottom: 100%; width: 14%; height: 9%; background: #e4ba71; border-radius: 3px 3px 0 0 }
+  .ornament img { display: block; border-radius: 50%; width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0 }
+  .year { position: absolute; left: 0; right: 0; bottom: 1%; text-align: center; font: italic .95rem Georgia,serif; color: #243f38 }
+  .file-label { position: relative }
+  .file-label input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+  .file-label:focus-within { outline: 3px solid #c98227; outline-offset: 3px }
+  body { background: transparent }
+  main { width: 100%; margin: 0; padding: 0 0 8px; border: 0; border-radius: 0; box-shadow: none; background: transparent }
+</style>
+</head>
+<body>
+<main>
+  <section id="eve">
+    <p>Tap the cables to turn them. Connect every piece to the power source and light all five houses.</p>
+    <div class="scene" id="village-scene">
+      <div class="moon" aria-hidden="true"></div>
+      <div class="fairy-lights" id="fairy-lights" hidden></div>
+      <div class="village">
+        <div class="house"><button class="window" aria-pressed="false">✧</button></div>
+        <div class="house"><button class="window" aria-pressed="false">✧</button></div>
+        <div class="house"><button class="window" aria-pressed="false">✧</button></div>
+        <div class="house"><button class="window" aria-pressed="false">✧</button></div>
+        <div class="house"><button class="window" aria-pressed="false">✧</button></div>
+      </div>
+    </div>
+    <div class="cable-board" id="cable-board" aria-label="Cable puzzle"></div>
+    <div class="puzzle-controls"><strong id="moves" aria-live="polite">0 of 5 houses lit</strong><button class="restart" id="restart">Start again</button></div>
+    <p id="puzzle-status" aria-live="polite"></p>
+    <div class="note" id="goodnight" hidden>
+      <h2>The village is glowing! ✨</h2>
+      <p>Tap each glowing door to see a little memory of us.</p>
+      <img class="memory-full" id="memory-full" alt="A favourite memory together" hidden>
+      <p id="memory-caption" aria-live="polite"></p>
+      <input type="file" id="memory-picker" accept="image/*" hidden>
+      <button class="action" id="open-day">Open day 24</button>
+    </div>
+  </section>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const memoryPhotos = Array(5).fill(null);
+  const memories = Array(5).fill(null);
+  const revealed = Array(5).fill(false);
+  let currentMemory = 0;
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent || event.origin !== location.origin || event.data?.type !== 'village-photos') return;
+    event.data.photos.slice(0, 5).forEach((photo, index) => {
+      memoryPhotos[index] = photo.url;
+      memories[index] = photo.message;
+    });
+  });
+  function openMemory(index) {
+    currentMemory = index;
+    if (!memoryPhotos[index]) {
+      byId('memory-full').hidden = true;
+      byId('memory-caption').textContent = 'No photo has been added for this door yet.';
+      return;
+    }
+    revealed[index] = true;
+    byId('memory-full').src = memoryPhotos[index];
+    byId('memory-full').hidden = false;
+    byId('memory-caption').textContent = memories[index] || '';
+    renderVillage();
+  }
+  const targetOrigin = location.origin === 'null' ? '*' : location.origin;
+  const reportHeight = () => window.parent.postMessage({ type: 'village-height', height: Math.ceil(document.querySelector('main').getBoundingClientRect().height) }, targetOrigin);
+  new ResizeObserver(reportHeight).observe(document.querySelector('main'));
+  window.addEventListener('load', reportHeight);
+  byId('open-day').onclick = () => window.parent.postMessage({ type: 'village-complete' }, targetOrigin);
+  const windows = [...document.querySelectorAll('.window')];
+  const cableSolution = [6,10,12,2,12,5,2,13,6,9,7,12,5,3,12,5,5,3,12,5,1,3,8,3,9];
+  const scramble = [1,1,2,3,1,2,3,1,2,1,3,2,1,3,2,1,3,2,1,3,2,1,3,2,1];
+  const directions = [
+    { bit: 1, opposite: 4, row: -1, col: 0, name: 'north' },
+    { bit: 2, opposite: 8, row: 0, col: 1, name: 'east' },
+    { bit: 4, opposite: 1, row: 1, col: 0, name: 'south' },
+    { bit: 8, opposite: 2, row: 0, col: -1, name: 'west' }
+  ];
+  const source = 22;
+  const board = byId('cable-board');
+  const cableButtons = cableSolution.map((_, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'cable-tile';
+    button.onclick = () => {
+      if (solved) return;
+      cables[index] = rotateCable(cables[index]);
+      renderCables();
+    };
+    board.append(button);
+    return button;
+  });
+  let cables;
+  let lights = Array(5).fill(false);
+  let solved = false;
+  function rotateCable(mask) { return ((mask << 1) & 15) | (mask >> 3); }
+
+  function connectedCables() {
+    const connected = new Set([source]);
+    const queue = [source];
+    for (const index of queue) {
+      const row = Math.floor(index / 5);
+      const col = index % 5;
+      for (const direction of directions) {
+        const nextRow = row + direction.row;
+        const nextCol = col + direction.col;
+        if (!(cables[index] & direction.bit) || nextRow < 0 || nextRow >= 5 || nextCol < 0 || nextCol >= 5) continue;
+        const next = nextRow * 5 + nextCol;
+        if ((cables[next] & direction.opposite) && !connected.has(next)) {
+          connected.add(next);
+          queue.push(next);
+        }
+      }
+    }
+    return connected;
+  }
+
+  function renderVillage() {
+    windows.forEach((button, index) => {
+      button.setAttribute('aria-pressed', String(lights[index]));
+      button.setAttribute('aria-label', solved ? `Open memory ${index + 1}` : `House ${index + 1}, light ${lights[index] ? 'on' : 'off'}`);
+      button.replaceChildren();
+      if (solved && revealed[index] && memoryPhotos[index]) {
+        const image = document.createElement('img');
+        image.src = memoryPhotos[index];
+        image.alt = '';
+        button.append(image);
+      } else {
+        button.textContent = '✧';
+      }
+    });
+  }
+
+  function renderCables() {
+    const connected = connectedCables();
+    lights = lights.map((_, index) => connected.has(index));
+    solved = connected.size === cableSolution.length;
+    cableButtons.forEach((button, index) => {
+      button.replaceChildren();
+      button.classList.toggle('powered', connected.has(index));
+      const centre = document.createElement('span');
+      centre.className = 'wire centre';
+      button.append(centre);
+      const exits = [];
+      directions.forEach(direction => {
+        if (!(cables[index] & direction.bit)) return;
+        exits.push(direction.name);
+        const wire = document.createElement('span');
+        wire.className = `wire ${direction.name}`;
+        button.append(wire);
+      });
+      if (index < 5 || index === source) {
+        const marker = document.createElement('span');
+        marker.className = index < 5 ? 'terminal house-terminal' : 'terminal';
+        marker.textContent = index < 5 ? '⌂' : '⚡';
+        button.append(marker);
+      }
+      button.setAttribute('aria-label', `Row ${Math.floor(index / 5) + 1}, column ${index % 5 + 1}, cable ${exits.join(', ')}${connected.has(index) ? ', powered' : ''}${index === source ? ', power source' : ''}${index < 5 ? ', house' : ''}`);
+    });
+    byId('moves').textContent = `${lights.filter(Boolean).length} of 5 houses lit`;
+    byId('fairy-lights').hidden = !solved;
+    byId('goodnight').hidden = !solved;
+    byId('puzzle-status').textContent = solved ? 'You lit up the whole village!' : '';
+    renderVillage();
+  }
+
+  windows.forEach((button, index) => {
+    button.onclick = () => { if (solved) openMemory(index); };
+  });
+  byId('restart').onclick = () => {
+    cables = cableSolution.map((mask, index) => {
+      for (let turn = 0; turn < scramble[index]; turn++) mask = rotateCable(mask);
+      return mask;
+    });
+    solved = false;
+    revealed.fill(false);
+    byId('memory-full').hidden = true;
+    byId('memory-caption').textContent = '';
+    renderCables();
+  };
+  byId('restart').onclick();
+
+</script>
+</body>
+</html>
