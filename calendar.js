@@ -2251,7 +2251,7 @@
     const frame = node("iframe", "table-game-frame village-game-frame");
     frame.title = "Christmas Day surprise";
     frame.setAttribute("scrolling", "no");
-    frame.src = "christmas-day.html?v=20261225-3";
+    frame.src = "christmas-day.html?v=20261225-4";
     function send(data) {
       if (frame.isConnected) frame.contentWindow.postMessage(data, location.origin === "null" ? "*" : location.origin);
     }
