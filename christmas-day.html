@@ -23,24 +23,24 @@
   .file-label:focus-within { outline: 3px solid #c98227; outline-offset: 3px }
   .christmas-scene { aspect-ratio: .82; max-height: 510px; perspective: 900px }
   .christmas-tree-group { position: absolute; inset: 0; transform-origin: 50% 0; transition: transform 1.5s cubic-bezier(.2,.7,.2,1) }
-  .christmas-scene.is-open .christmas-tree-group { transform: translate(9%, 2%) scale(.8) }
+  .christmas-scene.is-open .christmas-tree-group { transform: translate(20%, 2%) scale(.8) }
   .christmas-tree-group .ornament { width: 48%; left: 26%; top: 25%; opacity: 0; transform: scale(.6); transition: opacity .7s ease 1.1s, transform 1s cubic-bezier(.2,1.4,.4,1) 1.1s }
   .christmas-scene.is-open .ornament { opacity: 1; transform: scale(1) }
   .christmas-scene .year { z-index: 4 }
   .christmas-box { position: absolute; z-index: 3; left: 50%; bottom: 9%; width: 45%; height: 25%; transform: translateX(-50%); transition: left 1.5s cubic-bezier(.2,.7,.2,1) .35s, transform 1.5s cubic-bezier(.2,.7,.2,1) .35s }
-  .christmas-scene.is-open .christmas-box { left: 27%; transform: translateX(-50%) scale(.9) }
+  .christmas-scene.is-open .christmas-box { left: 24%; transform: translateX(-50%) scale(.9) }
   .christmas-gift { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; perspective: 600px }
   .gift-body { position: absolute; z-index: 3; left: 5%; right: 5%; bottom: 0; height: 70%; border: 2px solid #ddb674; border-radius: 3px 3px 9px 9px; background: linear-gradient(90deg, #8a3849 0 42%, #e7c483 42% 57%, #8a3849 57%); box-shadow: inset -12px -7px 14px #44182666, 0 10px 15px #132a3070 }
   .gift-lid { position: absolute; z-index: 5; left: 0; right: 0; bottom: 64%; height: 19%; border: 2px solid #e7c483; border-radius: 4px; background: linear-gradient(90deg,#a34b58 0 42%,#f0d69f 42% 57%,#a34b58 57%); box-shadow: 0 4px 8px #35213288; transform-origin: 10% 95%; transition: transform 1s cubic-bezier(.2,.65,.25,1), opacity 1s ease }
   .christmas-scene.is-open .gift-lid { transform: translate(-15%, -115%) rotate(-28deg) rotateX(35deg); opacity: .15 }
   .gift-tag { position: absolute; z-index: 4; top: 49%; left: 50%; transform: translateX(-50%) rotate(-5deg); padding: 3px 6px; border-radius: 2px; background: #fff2d7; color: #612c34; font: italic clamp(.55rem, 2vw, .8rem) Georgia, serif; white-space: nowrap }
-  .gift-photo-card { position: absolute; z-index: 2; left: 10%; right: 10%; bottom: 28%; height: 90%; padding: 5px 5px 15px; border-radius: 3px; background: #fff8e8; box-shadow: 0 4px 12px #172a3670; opacity: 0; transform: translateY(40%) scale(.5) rotate(-6deg); transition: transform 1.4s cubic-bezier(.2,.7,.2,1) .35s, opacity .5s .35s }
-  .christmas-scene.is-open .gift-photo-card { opacity: 1; transform: translateY(-65%) scale(1.12) rotate(-6deg) }
+  .gift-photo-card { position: absolute; z-index: 2; left: 50%; bottom: 28%; width: 100%; max-height: 190%; aspect-ratio: var(--photo-ratio, 3 / 4); padding: 5px 5px 15px; border-radius: 3px; background: #fff8e8; box-shadow: 0 4px 12px #172a3670; opacity: 0; transform: translate(-50%, 40%) scale(.5) rotate(-4deg); transition: transform 1.4s cubic-bezier(.2,.7,.2,1) .35s, opacity .5s .35s }
+  .christmas-scene.is-open .gift-photo-card { opacity: 1; transform: translate(-50%, -44%) rotate(-4deg) }
   .gift-photo-card img { width: 100%; height: 100%; object-fit: contain; background: #ead9c0 }
   .gift-photo-placeholder { height: 100%; display: grid; place-items: center; background: #ead9c0; color: #7a544d; font: italic .7rem Georgia,serif; text-align: center }
   .christmas-copy { animation: christmas-appear .8s ease both }
   .christmas-copy h2 { margin-top: 18px }
-  .surprise-large { display: block; width: 100%; max-height: 420px; object-fit: contain; background: #f0e5d2; border-radius: 12px; margin: 12px 0 }
+  .surprise-large { display: block; width: auto; height: auto; max-width: 100%; max-height: 500px; border-radius: 12px; margin: 12px auto }
   .christmas-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px }
   @keyframes christmas-appear { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: translateY(0) } }
 html, body { margin: 0; overflow: hidden; color: #50262b; font: 16px/1.5 system-ui, sans-serif; background: transparent }
@@ -73,6 +73,9 @@ let canSave = false;
 let previewPhotoUrl = null;
 let opening = false;
 byId('surprise-large').onload = () => {
+  const image = byId('surprise-large');
+  const ratio = Math.max(.65, Math.min(1.5, image.naturalWidth / image.naturalHeight));
+  document.querySelector('.gift-photo-card').style.setProperty('--photo-ratio', String(ratio));
   byId('present').disabled = false;
   byId('tag').textContent = 'Tap the present to open it ♡';
 };
