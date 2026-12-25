@@ -2228,6 +2228,78 @@
     });
   }
 
+  async function showDayTwentyFive(entry) {
+    const mediaResult = await client.from("calendar_media")
+      .select("path,message,position").eq("day", 25).eq("kind", "image").order("position").limit(1);
+    const surprise = mediaResult.data?.[0] || (entry.media_path ? { path: entry.media_path } : null);
+    const uploads = await client.from("calendar_uploads")
+      .select("path").eq("day", 25).order("created_at", { ascending: false }).limit(1);
+    async function photoUrl(path) {
+      if (!path) return null;
+      const result = await client.storage.from("calendar-media").createSignedUrl(path, 3600);
+      return result.data?.signedUrl || null;
+    }
+    const [surpriseUrl, ornamentUrl] = await Promise.all([
+      photoUrl(surprise?.path),
+      photoUrl(uploads.data?.[0]?.path),
+    ]);
+    const accountId = user.id;
+    const canSave = role === "partner";
+    const title = node("h2", "modal-title", entry.title?.trim() || "Our first Christmas");
+    title.id = "dialog-title";
+    title.tabIndex = -1;
+    const frame = node("iframe", "table-game-frame village-game-frame");
+    frame.title = "Christmas Day surprise";
+    frame.setAttribute("scrolling", "no");
+    frame.src = "christmas-day.html?v=20261225-1";
+    function send(data) {
+      if (frame.isConnected) frame.contentWindow.postMessage(data, location.origin === "null" ? "*" : location.origin);
+    }
+    frame.addEventListener("load", () => send({
+      type: "christmas-data", surpriseUrl, ornamentUrl,
+      joke: surprise?.message || "", message: entry.message || "", canSave,
+    }));
+    let saving = false;
+    async function savePhoto(file) {
+      if (saving) return;
+      const extensions = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
+      if (!canSave || !(file instanceof File) || !extensions[file.type] || file.size > 10 * 1024 * 1024) {
+        send({ type: "christmas-upload-result", message: "Please choose a JPG, PNG, WebP or GIF smaller than 10 MB." });
+        return;
+      }
+      saving = true;
+      try {
+        const path = `uploads/${accountId}/25/${crypto.randomUUID()}.${extensions[file.type]}`;
+        const uploaded = await client.storage.from("calendar-media").upload(path, file, { contentType: file.type });
+        if (uploaded.error) throw uploaded.error;
+        const record = await client.from("calendar_uploads").insert({ day: 25, uploaded_by: accountId, path });
+        if (record.error) throw new Error("Your photo uploaded but could not be saved to the calendar. Please try again.");
+        const url = await photoUrl(path);
+        send({ type: "christmas-upload-result", url, message: url ? "Your Christmas photo is saved ♡" : "Your photo is saved. Reopen this day to see it." });
+      } catch (error) {
+        send({ type: "christmas-upload-result", message: error.message || "Could not save the photo. Please try again." });
+      } finally {
+        saving = false;
+      }
+    }
+    function onMessage(event) {
+      if (event.source !== frame.contentWindow || event.origin !== location.origin) return;
+      if (event.data?.type === "christmas-height" && Number.isFinite(event.data.height)) {
+        frame.style.height = `${Math.max(250, event.data.height + 2)}px`;
+      }
+      if (event.data?.type === "christmas-upload") savePhoto(event.data.file);
+    }
+    function onClose() {
+      window.removeEventListener("message", onMessage);
+    }
+    window.addEventListener("message", onMessage);
+    dialog.addEventListener("close", onClose, { once: true });
+    content.replaceChildren(node("p", "modal-tag", "December 25"), title, frame);
+    content.scrollTop = 0;
+    if (!dialog.open) dialog.showModal();
+    title.focus();
+  }
+
   async function playDayTwentyFourVillage(entry) {
     const result = await client.from("calendar_media")
       .select("path,message,position").eq("day", 24).eq("kind", "image").order("position").limit(5);
@@ -2546,6 +2618,10 @@
       interludeShown = true;
       if (!dialog.open) return;
       content.replaceChildren();
+    }
+    if (day === 25) {
+      await showDayTwentyFive(entry);
+      return;
     }
     if (day === 20) {
       playDayTwentyBaking(entry);
